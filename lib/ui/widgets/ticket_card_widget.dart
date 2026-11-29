@@ -26,6 +26,7 @@ class TicketCardWidget extends StatelessWidget {
     this.onCancel,
     this.onFinish,
     this.onReview,
+    this.onSeeReview,
     this.onAccept,
     this.onDecline,
   });
@@ -44,6 +45,7 @@ class TicketCardWidget extends StatelessWidget {
   final VoidCallback? onCancel;
   final VoidCallback? onFinish;
   final VoidCallback? onReview;
+  final VoidCallback? onSeeReview;
   final VoidCallback? onAccept;
   final VoidCallback? onDecline;
 
@@ -209,6 +211,7 @@ class TicketCardWidget extends StatelessWidget {
               if (actions.cancelEnabled ||
                   actions.finishVisible ||
                   actions.reviewVisible ||
+                  (ticket.status == 'finished' && ticket.reviewed) ||
                   actions.acceptDeclineVisible) ...[
                 const SizedBox(height: 12),
                 _buildButtons(actions, scheme),
@@ -217,6 +220,20 @@ class TicketCardWidget extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildFinishedStars(int rating) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(10, (i) {
+        final filled = i < rating;
+        return Icon(
+          Icons.star_rounded,
+          size: 11,
+          color: filled ? AppColors.butter : const Color(0xFFCFC8C2),
+        );
+      }),
     );
   }
 
@@ -286,14 +303,37 @@ class TicketCardWidget extends StatelessWidget {
                           : AppColors.muted,
                     ),
             ],
-            // Review
+            // Review (when finished & not reviewed yet)
             if (actions.reviewVisible) ...[
               _FilledButton(
                 label: 'Review',
                 onTap: onReview,
-                bgColor: isFinished ? Colors.white : AppColors.red,
-                textColor: isFinished ? AppColors.ink : Colors.white,
+                bgColor: isFinished ? AppColors.red : AppColors.red,
+                textColor: Colors.white,
               ),
+            ],
+            // See review (when finished & already reviewed, 06q)
+            if (isFinished && ticket.reviewed) ...[
+              _FilledButton(
+                label: 'See review',
+                onTap: onSeeReview,
+                bgColor: Colors.white,
+                textColor: AppColors.red,
+              ),
+              if (ticket.userRating != null) ...[
+                const SizedBox(width: 8),
+                _buildFinishedStars(ticket.userRating!),
+                const SizedBox(width: 6),
+                Text(
+                  '${ticket.userRating}/10',
+                  style: const TextStyle(
+                    fontFamily: 'Bricolage Grotesque',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.butter,
+                  ),
+                ),
+              ],
             ],
             // Accept / Decline (Ticket Box context only)
             if (actions.acceptDeclineVisible) ...[

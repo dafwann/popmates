@@ -4,13 +4,16 @@ import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../data/models/movie.dart';
 import '../../../providers/bucket_provider.dart';
+import '../../../providers/review_provider.dart';
 import '../../../providers/top4_provider.dart';
 import '../../widgets/bucket_card.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_retry.dart';
 import '../../widgets/movie_search_picker.dart';
 import '../../widgets/pill_button.dart';
+import '../../widgets/ticket_card_widget.dart';
 import '../../widgets/top4_grid.dart';
 
 /// Screen 06: Popcorn Bucket Screen.
@@ -41,6 +44,7 @@ class _BucketScreenState extends State<BucketScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<BucketProvider>().loadBucket();
       context.read<Top4Provider>().loadTop4();
+      context.read<ReviewProvider>().refreshJournal();
     });
   }
 
@@ -119,6 +123,9 @@ class _BucketScreenState extends State<BucketScreen> {
           setState(() {
             _selectedTab = index;
           });
+          if (index == 2) {
+            context.read<ReviewProvider>().refreshJournal();
+          }
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -516,14 +523,169 @@ class _BucketScreenState extends State<BucketScreen> {
     );
   }
 
-  // ─── TAB 3: JOURNAL (DEFERRED TO PHASE 7) ────────────────────────────────
+  // ─── TAB 3: JOURNAL (FR-16, UC10, frames 06q-06t) ────────────────────────
 
   Widget _buildJournalTab() {
-    return const Center(
-      child: EmptyState(
-        icon: Icons.bookmark_border_rounded,
-        message: 'Journal',
-        subtitle: 'Tab Journal akan hadir di Fase 7 (SRS UC10 & Layar 06k-p).',
+    final journalProvider = context.watch<ReviewProvider>();
+
+    if (journalProvider.isLoadingJournal) {
+      return _buildJournalSkeleton();
+    }
+
+    if (journalProvider.journalError != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: ErrorRetry(
+            message: journalProvider.journalError!,
+            onRetry: () => context.read<ReviewProvider>().refreshJournal(),
+          ),
+        ),
+      );
+    }
+
+    final tickets = journalProvider.journalTickets;
+
+    if (tickets.isEmpty) {
+      return const Center(
+        child: EmptyState(
+          icon: Icons.movie_filter_outlined,
+          message: 'Belum ada riwayat nonton',
+          subtitle: 'Jadwal yang telah selesai (Finished) akan muncul di sini.',
+        ),
+      );
+    }
+
+    final filmCount = tickets.length;
+    final countText = '$filmCount ${filmCount == 1 ? 'film' : 'films'}';
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<ReviewProvider>().refreshJournal(),
+      color: AppColors.red,
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        itemCount: tickets.length + 1,
+        separatorBuilder: (_, index) =>
+            index == 0 ? const SizedBox(height: 12) : const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            // Journal Header Row: "Journal" and count
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Journal',
+                  style: TextStyle(
+                    fontFamily: 'Bricolage Grotesque',
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                Text(
+                  countText,
+                  style: const TextStyle(
+                    fontFamily: 'Bricolage Grotesque',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ],
+            );
+          }
+
+          final ticket = tickets[index - 1];
+          final movie = Movie(
+            id: ticket.movieId,
+            title: ticket.movieTitle,
+            posterPath: ticket.posterPath,
+            releaseDate: ticket.releaseDate,
+            voteAverage: 0.0,
+          );
+
+          return TicketCardWidget(
+            ticket: ticket,
+            isScheduleContext: false,
+            onTap: () {
+              context.push(Routes.popPassPath(ticket.planId));
+            },
+            onReview: () {
+              context.push(
+                Routes.writeReview,
+                extra: {
+                  'movie': movie,
+                  'planId': ticket.planId,
+                  'planType': ticket.planType,
+                  'subtitle': ticket.location != null
+                      ? '${ticket.movieTitle} · ${ticket.location}'
+                      : null,
+                },
+              );
+            },
+            onSeeReview: () {
+              context.push(
+                Routes.matesReview,
+                extra: {
+                  'movie': movie,
+                  'planId': ticket.planId,
+                  'isGroup': ticket.planType == 'group',
+                  'subtitle': ticket.location != null
+                      ? '${ticket.movieTitle} · ${ticket.location}'
+                      : null,
+                },
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildJournalSkeleton() {
+    return Skeletonizer(
+      enabled: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 80,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                Container(
+                  width: 50,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ...List.generate(3, (_) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Container(
+                  height: 140,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import '../../../core/router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../providers/movie_details_provider.dart';
 import '../../widgets/error_retry.dart';
@@ -367,13 +368,32 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     label: 'See review',
                     isOutlined: true,
                     onPressed: () {
-                      context.push('/review/mates');
+                      final movie = provider.details?.toMovie();
+                      context.push(
+                        Routes.matesReview,
+                        extra: {
+                          'movie': movie,
+                          'planId': null,
+                          'isGroup': false,
+                          'subtitle': 'Watched before',
+                        },
+                      );
                     },
                   )
                 : PillButton(
                     label: 'Review',
-                    onPressed: () {
-                      context.push('/review/write');
+                    onPressed: () async {
+                      final movie = provider.details?.toMovie();
+                      await context.push(
+                        Routes.writeReview,
+                        extra: {
+                          'movie': movie,
+                          'planId': null,
+                          'planType': null,
+                          'subtitle': 'Watched before',
+                        },
+                      );
+                      provider.refreshReviewStatus();
                     },
                   ),
           ),

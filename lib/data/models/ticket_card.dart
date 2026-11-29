@@ -23,6 +23,7 @@ class TicketCard {
     this.posterPath,
     this.releaseDate,
     required this.reviewed,
+    this.userRating,
   });
 
   final String planId;
@@ -64,6 +65,49 @@ class TicketCard {
   /// Whether the calling user has already written a review for this plan.
   final bool reviewed;
 
+  /// Optional user rating (1-10) for this finished ticket when reviewed.
+  final int? userRating;
+
+  TicketCard copyWith({
+    String? planId,
+    String? userId,
+    String? role,
+    String? status,
+    DateTime? finishedAt,
+    DateTime? respondedAt,
+    String? planType,
+    DateTime? startAt,
+    String? location,
+    String? note,
+    String? hostId,
+    int? movieId,
+    String? movieTitle,
+    String? posterPath,
+    String? releaseDate,
+    bool? reviewed,
+    int? userRating,
+  }) {
+    return TicketCard(
+      planId: planId ?? this.planId,
+      userId: userId ?? this.userId,
+      role: role ?? this.role,
+      status: status ?? this.status,
+      finishedAt: finishedAt ?? this.finishedAt,
+      respondedAt: respondedAt ?? this.respondedAt,
+      planType: planType ?? this.planType,
+      startAt: startAt ?? this.startAt,
+      location: location ?? this.location,
+      note: note ?? this.note,
+      hostId: hostId ?? this.hostId,
+      movieId: movieId ?? this.movieId,
+      movieTitle: movieTitle ?? this.movieTitle,
+      posterPath: posterPath ?? this.posterPath,
+      releaseDate: releaseDate ?? this.releaseDate,
+      reviewed: reviewed ?? this.reviewed,
+      userRating: userRating ?? this.userRating,
+    );
+  }
+
   factory TicketCard.fromJson(Map<String, dynamic> json) {
     return TicketCard(
       planId: json['plan_id'] as String,
@@ -86,6 +130,7 @@ class TicketCard {
       posterPath: json['poster_path'] as String?,
       releaseDate: json['release_date'] as String?,
       reviewed: json['reviewed'] as bool? ?? false,
+      userRating: json['user_rating'] as int? ?? json['rating'] as int?,
     );
   }
 

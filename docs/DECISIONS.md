@@ -199,15 +199,40 @@
 
 ---
 
-## KEPUTUSAN-024 | Fase 6C | Implementasi Pop Pass (Screen 10) & Format Kode Tiket
+## KEPUTUSAN-025 | Fase 7 | Implementasi Review (Write Review & Mates Review), Tab Journal, dan Profile
 
-**Keputusan:** 
-1. Format kode tiket (FR-29, UC18) dihitung secara murni di klien menggunakan fungsi `generateTicketCode(planId, hostUsername)` dengan struktur `POP-<4_HEX_PLAN_ID>-<HOST_USERNAME_UPPERCASE>`, contoh `POP-0421-ALEX`.
-2. Halaman Pop Pass menampilkan tiket terperinci dengan area poster & status badge, garis perforasi berlekuk (notch cutout), tag ADMIT · MATES (untuk Group) atau ADMIT · ONE (untuk Personal), detail tayang & lokasi, daftar Mates (avatar & status), grafik barcode (berwarna `#B8B1AB` jika Canceled/Declined atau `#292525` untuk status aktif/finished), serta kode tiket unik.
-3. Bagian bawah tiket menyediakan aksi kontekstual: tombol Accept & Decline pada status Pending (dengan handling loading dan error jam tayang lewat); catatan "Cancel dan Finish dilakukan di Pop Schedule" pada status Accepted; dan catatan "Status ini final dan tidak dapat diubah" pada status final (Declined, Canceled, Finished).
-4. Navigasi menuju Pop Pass diarahkan dari tap kartu tiket di Ticket Box maupun Pop Schedule ke rute `/tickets/:planId`.
+**Keputusan:**
+1. **Write Review (Screen 11, FR-30, FR-31, FR-32):**
+   - Skala bintang 1–10 wajib dengan preview teks skor kontekstual (`$_rating / 10`) atau prompt `Tap bintang untuk menilai (1–10)`. Tombol "Post review" di-disable secara default sampai minimal 1 bintang dipilih.
+   - Text area catatan/ulasan bersifat opsional dengan batasan maksimal 500 karakter dan penghitung karakter langsung (`$_len / 500`).
+   - Tidak ada bagian input "TAG MATES" manual; peserta otomatis diambil dari database (Solo plan: hanya penulis/privat; Group plan: seluruh mates yang berstatus `Accepted`; Watched before: review mandiri pribadi tanpa plan).
+   - Menampilkan catatan peringatan permanen: *"Review tidak dapat diedit atau dihapus setelah diposting"*.
+   - Pelanggaran constraint unik SQL (`reviews_plan_author` dan `reviews_solo`) ditangani dengan pesan ramah bahasa Indonesia.
+   - Setelah review berhasil diposting, navigasi diarahkan langsung ke Screen 12 (Mates Review).
+2. **Mates Review (Screen 12, FR-33):**
+   - Menampilkan header film (poster, judul, tanggal/lokasi atau label Solo).
+   - Card Skor Rata-rata:
+     - Untuk Group plan: menghitung rata-rata bintang peserta secara dinamis menggunakan fungsi murni `calculateMatesAverage(ratings)` dengan pembulatan 1 desimal, beserta subteks ringkasan peserta yang sudah menulis ulasan vs belum.
+     - Untuk Solo plan / Watched before: menampilkan card "Your rating" dengan skor bintang pengguna.
+   - Menampilkan kartu ulasan untuk setiap peserta yang telah memberikan ulasan (avatar initial, username, bintang rating user skala 10, teks ulasan jika ada, dan tanggal posting).
+   - Untuk peserta Group yang belum menulis ulasan (frame 12c), ditampilkan kartu placeholder ramah *"Belum menulis review"*.
+   - Menyediakan skeleton loading (12f) dan error retry (12g).
+3. **Tab Journal (Popcorn Bucket Tab 3, FR-16, FR-24, frames 06q-06t):**
+   - Menampilkan tiket jadwal yang berstatus `finished`, diurutkan menurun berdasarkan `finished_at`.
+   - Tiket yang belum di-review menampilkan tombol "Review".
+   - Tiket yang sudah di-review menampilkan tombol "See review" serta indikator bintang rating pengguna (`X/10`).
+   - Menyediakan state kosong *"Belum ada riwayat nonton"* (06s), skeleton loading (06r), dan error retry (06t).
+4. **Profile (Screen 14, FR-05, FR-35, frames 14a-14g):**
+   - Menampilkan avatar inisial nama, username (`@username`), email, serta statistik `Watched` (jumlah tiket finished) dan `Reviews` (jumlah ulasan terkait plan).
+   - Menampilkan slot Top 4 dengan tombol pintas "Edit" yang langsung mengarahkan ke tab Top 4.
+   - Menampilkan bagian ACCOUNT DETAILS (Username dan Email).
+   - Tombol "Reset password" (mengarah ke alur OTP reset password).
+   - Tombol "Log out" dengan dialog konfirmasi modal (frame 14d: *"Log out?"*, tombol "Stay" dan "Log out"), state loading (14e), dan penanganan error.
+   - Menampilkan atribusi resmi TMDB di bagian paling bawah layar.
+   - Tidak menyertakan elemen di luar lingkup (Mates, bio, Notifications).
 
-**Alasan:** Memenuhi FR-29, FR-38, dan frame 10a-10i secara presisi sesuai spesifikasi SRS dan Figma.
+**Alasan:** Memenuhi seluruh spesifikasi SRS dan fidelity terhadap frame Figma Fase 7 secara konsisten dan teruji.
+
 
 
 

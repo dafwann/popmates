@@ -2,17 +2,21 @@ import 'package:flutter/foundation.dart';
 import '../core/result/result.dart';
 import '../data/models/movie.dart';
 import '../data/supabase/bucket_repository.dart';
+import '../data/supabase/review_repository.dart';
 import '../data/tmdb/tmdb_repository.dart';
 
 class MovieDetailsProvider extends ChangeNotifier {
   MovieDetailsProvider({
     required TmdbRepository tmdbRepository,
     BucketRepository? bucketRepository,
+    ReviewRepository? reviewRepository,
   })  : _tmdb = tmdbRepository,
-        _bucketRepository = bucketRepository;
+        _bucketRepository = bucketRepository,
+        _reviewRepository = reviewRepository;
 
   final TmdbRepository _tmdb;
   final BucketRepository? _bucketRepository;
+  final ReviewRepository? _reviewRepository;
 
   MovieDetails? _details;
   MovieDetails? get details => _details;
@@ -45,6 +49,15 @@ class MovieDetailsProvider extends ChangeNotifier {
     if (_bucketRepository != null) {
       try {
         _isInBucket = await _bucketRepository.isInBucket(movieId);
+      } catch (_) {
+        // Keep previous or false on error
+      }
+    }
+
+    // Check solo review status if repository is present
+    if (_reviewRepository != null) {
+      try {
+        _hasReviewed = await _reviewRepository.hasUserReviewedSolo(movieId);
       } catch (_) {
         // Keep previous or false on error
       }
@@ -98,6 +111,15 @@ class MovieDetailsProvider extends ChangeNotifier {
   void setReviewStatus({required bool reviewed}) {
     _hasReviewed = reviewed;
     notifyListeners();
+  }
+
+  Future<void> refreshReviewStatus() async {
+    if (_details != null && _reviewRepository != null) {
+      try {
+        _hasReviewed = await _reviewRepository.hasUserReviewedSolo(_details!.id);
+        notifyListeners();
+      } catch (_) {}
+    }
   }
 
   void setBucketStatus({required bool inBucket}) {

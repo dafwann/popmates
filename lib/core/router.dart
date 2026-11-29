@@ -4,17 +4,21 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import '../data/models/movie.dart';
+import '../data/models/review.dart';
 import '../providers/ticket_provider.dart';
 import '../ui/screens/bucket/bucket_screen.dart';
 import '../ui/screens/create_plan/create_plan_screen.dart';
+import '../ui/screens/mates_review/mates_review_screen.dart';
 import '../ui/screens/movie_details/movie_details_screen.dart';
 import '../ui/screens/now_popping/now_popping_screen.dart';
 import '../ui/screens/now_popping/see_all_screen.dart';
 import '../ui/screens/placeholder_screen.dart';
 import '../ui/screens/pop_pass/pop_pass_screen.dart';
 import '../ui/screens/pop_schedule/pop_schedule_screen.dart';
+import '../ui/screens/profile/profile_screen.dart';
 import '../ui/screens/search/search_screen.dart';
 import '../ui/screens/ticket_box/ticket_box_screen.dart';
+import '../ui/screens/write_review/write_review_screen.dart';
 import '../ui/widgets/main_shell.dart';
 
 // ─── Route names (used for named navigation) ─────────────────────────────────
@@ -177,8 +181,7 @@ GoRouter buildRouter() {
             routes: [
               GoRoute(
                 path: Routes.profile,
-                builder: (_, __) =>
-                    const PlaceholderScreen(title: '14 Profile'),
+                builder: (_, __) => const ProfileScreen(),
               ),
             ],
           ),
@@ -188,13 +191,32 @@ GoRouter buildRouter() {
       // ── Review screens (above shell) ─────────────────────────────────────
       GoRoute(
         path: Routes.writeReview,
-        builder: (_, __) =>
-            const PlaceholderScreen(title: '11 Write Review'),
+        builder: (context, state) {
+          final extra = state.extra is Map<String, dynamic>
+              ? state.extra as Map<String, dynamic>
+              : null;
+          return WriteReviewScreen(
+            movie: extra?['movie'] as Movie?,
+            planId: extra?['planId'] as String?,
+            planType: extra?['planType'] as String?,
+            subtitle: extra?['subtitle'] as String?,
+          );
+        },
       ),
       GoRoute(
         path: Routes.matesReview,
-        builder: (_, __) =>
-            const PlaceholderScreen(title: '12 Mates Review'),
+        builder: (context, state) {
+          final extra = state.extra is Map<String, dynamic>
+              ? state.extra as Map<String, dynamic>
+              : null;
+          return MatesReviewScreen(
+            movie: extra?['movie'] as Movie?,
+            planId: extra?['planId'] as String?,
+            isGroup: (extra?['isGroup'] as bool?) ?? true,
+            subtitle: extra?['subtitle'] as String?,
+            myReview: extra?['myReview'] as Review?,
+          );
+        },
       ),
     ],
   );

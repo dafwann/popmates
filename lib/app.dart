@@ -5,6 +5,8 @@ import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/supabase/bucket_repository.dart';
 import 'data/supabase/plan_repository.dart';
+import 'data/supabase/profile_repository.dart';
+import 'data/supabase/review_repository.dart';
 import 'data/supabase/ticket_repository.dart';
 import 'data/supabase/top4_repository.dart';
 import 'data/tmdb/tmdb_repository.dart';
@@ -12,6 +14,8 @@ import 'providers/bucket_provider.dart';
 import 'providers/create_plan_provider.dart';
 import 'providers/discover_provider.dart';
 import 'providers/movie_details_provider.dart';
+import 'providers/profile_provider.dart';
+import 'providers/review_provider.dart';
 import 'providers/search_provider.dart';
 import 'providers/ticket_provider.dart';
 import 'providers/top4_provider.dart';
@@ -24,6 +28,8 @@ class PopmatesApp extends StatefulWidget {
     this.top4Repository,
     this.planRepository,
     this.ticketRepository,
+    this.reviewRepository,
+    this.profileRepository,
   });
 
   final TmdbRepository? tmdbRepository;
@@ -31,6 +37,8 @@ class PopmatesApp extends StatefulWidget {
   final Top4Repository? top4Repository;
   final PlanRepository? planRepository;
   final TicketRepository? ticketRepository;
+  final ReviewRepository? reviewRepository;
+  final ProfileRepository? profileRepository;
 
   @override
   State<PopmatesApp> createState() => _PopmatesAppState();
@@ -43,6 +51,8 @@ class _PopmatesAppState extends State<PopmatesApp> {
   late final Top4Repository _top4Repository;
   late final PlanRepository _planRepository;
   late final TicketRepository _ticketRepository;
+  late final ReviewRepository _reviewRepository;
+  late final ProfileRepository _profileRepository;
 
   @override
   void initState() {
@@ -52,6 +62,8 @@ class _PopmatesAppState extends State<PopmatesApp> {
     _top4Repository = widget.top4Repository ?? Top4Repository();
     _planRepository = widget.planRepository ?? PlanRepository();
     _ticketRepository = widget.ticketRepository ?? TicketRepository();
+    _reviewRepository = widget.reviewRepository ?? ReviewRepository();
+    _profileRepository = widget.profileRepository ?? ProfileRepository();
     _router = buildRouter();
   }
 
@@ -70,6 +82,8 @@ class _PopmatesAppState extends State<PopmatesApp> {
         Provider<Top4Repository>.value(value: _top4Repository),
         Provider<PlanRepository>.value(value: _planRepository),
         Provider<TicketRepository>.value(value: _ticketRepository),
+        Provider<ReviewRepository>.value(value: _reviewRepository),
+        Provider<ProfileRepository>.value(value: _profileRepository),
         ChangeNotifierProvider(
           create: (_) => DiscoverProvider(tmdbRepository: _tmdbRepository),
         ),
@@ -80,6 +94,7 @@ class _PopmatesAppState extends State<PopmatesApp> {
           create: (_) => MovieDetailsProvider(
             tmdbRepository: _tmdbRepository,
             bucketRepository: _bucketRepository,
+            reviewRepository: _reviewRepository,
           ),
         ),
         ChangeNotifierProvider(
@@ -93,6 +108,15 @@ class _PopmatesAppState extends State<PopmatesApp> {
         ),
         ChangeNotifierProvider(
           create: (_) => TicketProvider(ticketRepository: _ticketRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ReviewProvider(reviewRepository: _reviewRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ProfileProvider(
+            profileRepository: _profileRepository,
+            reviewRepository: _reviewRepository,
+          ),
         ),
       ],
       child: MaterialApp.router(
