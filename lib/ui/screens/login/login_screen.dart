@@ -223,60 +223,146 @@ class _PopcornMascotPainter extends CustomPainter {
     final sy = size.height / 148;
     canvas.scale(sx, sy);
 
+    // 1. Soft ground shadow beneath the bucket
+    final shadowPaint = Paint()
+      ..color = AppColors.ink.withValues(alpha: 0.08)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.drawOval(
+      const Rect.fromLTWH(26, 139, 68, 8),
+      shadowPaint,
+    );
+
+    // 2. Fluffy popcorn kernels (back layer -> front layer)
     final kernelFill = Paint()
       ..color = AppColors.cream
+      ..style = PaintingStyle.fill;
+    final kernelInnerGlow = Paint()
+      ..color = const Color(0xFFFFFBF2)
+      ..style = PaintingStyle.fill;
+    final kernelButterAccent = Paint()
+      ..color = AppColors.butter.withValues(alpha: 0.45)
       ..style = PaintingStyle.fill;
     final kernelStroke = Paint()
       ..color = AppColors.butter
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
+      ..strokeWidth = 1.5;
 
-    final kernels = [
-      (const Offset(26, 34), 20.0),
-      (const Offset(60, 22), 23.0),
-      (const Offset(94, 34), 20.0),
-      (const Offset(44, 46), 19.0),
-      (const Offset(77, 46), 19.0),
+    final backKernels = [
+      (const Offset(34, 42), 16.0),
+      (const Offset(86, 42), 16.0),
+      (const Offset(60, 26), 19.0),
     ];
 
-    for (final (center, radius) in kernels) {
+    for (final (center, radius) in backKernels) {
       canvas.drawCircle(center, radius, kernelFill);
       canvas.drawCircle(center, radius, kernelStroke);
     }
 
-    // Bucket body
-    final bucketPaint = Paint()..color = AppColors.red;
+    final midKernels = [
+      (const Offset(24, 53), 14.5),
+      (const Offset(96, 53), 14.5),
+      (const Offset(45, 36), 16.5),
+      (const Offset(75, 36), 16.5),
+    ];
+
+    for (final (center, radius) in midKernels) {
+      canvas.drawCircle(center, radius, kernelFill);
+      canvas.drawCircle(
+        center + Offset(-radius * 0.22, -radius * 0.22),
+        radius * 0.55,
+        kernelInnerGlow,
+      );
+      canvas.drawCircle(center, radius, kernelStroke);
+    }
+
+    final frontKernels = [
+      (const Offset(42, 54), 15.0),
+      (const Offset(78, 54), 15.0),
+      (const Offset(60, 49), 17.0),
+    ];
+
+    for (final (center, radius) in frontKernels) {
+      canvas.drawCircle(center, radius, kernelFill);
+      canvas.drawCircle(
+        center + Offset(radius * 0.15, radius * 0.22),
+        radius * 0.48,
+        kernelButterAccent,
+      );
+      canvas.drawCircle(
+        center + Offset(-radius * 0.24, -radius * 0.24),
+        radius * 0.52,
+        kernelInnerGlow,
+      );
+      canvas.drawCircle(center, radius, kernelStroke);
+    }
+
+    // 3. Bucket body with rounded bottom corners
     final bucketPath = Path()
-      ..moveTo(10, 62)
-      ..lineTo(110, 62)
-      ..lineTo(96, 144)
-      ..lineTo(24, 144)
+      ..moveTo(14, 62)
+      ..lineTo(106, 62)
+      ..lineTo(94, 132)
+      ..quadraticBezierTo(93, 141, 84, 141)
+      ..lineTo(36, 141)
+      ..quadraticBezierTo(27, 141, 26, 132)
       ..close();
+
+    final bucketPaint = Paint()..color = AppColors.red;
     canvas.drawPath(bucketPath, bucketPaint);
 
-    // Stripes
-    final stripePaint = Paint()..color = Colors.white.withValues(alpha: 0.88);
-    final stripe1 = Path()
-      ..moveTo(28, 62)
+    // Clip stripes cleanly inside the bucket silhouette
+    canvas.save();
+    canvas.clipPath(bucketPath);
+
+    final stripePaint = Paint()..color = Colors.white.withValues(alpha: 0.92);
+
+    // Symmetrical converging stripes matching bucket taper
+    final leftStripe = Path()
+      ..moveTo(29, 62)
       ..lineTo(42, 62)
-      ..lineTo(39, 144)
-      ..lineTo(28, 144)
+      ..lineTo(46, 142)
+      ..lineTo(35, 142)
       ..close();
-    final stripe2 = Path()
-      ..moveTo(53, 62)
-      ..lineTo(67, 62)
-      ..lineTo(65, 144)
-      ..lineTo(55, 144)
+
+    final centerStripe = Path()
+      ..moveTo(53.5, 62)
+      ..lineTo(66.5, 62)
+      ..lineTo(65.5, 142)
+      ..lineTo(54.5, 142)
       ..close();
-    final stripe3 = Path()
+
+    final rightStripe = Path()
       ..moveTo(78, 62)
-      ..lineTo(92, 62)
-      ..lineTo(90, 144)
-      ..lineTo(79, 144)
+      ..lineTo(91, 62)
+      ..lineTo(85, 142)
+      ..lineTo(74, 142)
       ..close();
-    canvas.drawPath(stripe1, stripePaint);
-    canvas.drawPath(stripe2, stripePaint);
-    canvas.drawPath(stripe3, stripePaint);
+
+    canvas.drawPath(leftStripe, stripePaint);
+    canvas.drawPath(centerStripe, stripePaint);
+    canvas.drawPath(rightStripe, stripePaint);
+
+    // Subtle shadow right below the rim for depth
+    final rimShadowPaint = Paint()
+      ..color = const Color(0xFF9E1020).withValues(alpha: 0.28);
+    canvas.drawRect(const Rect.fromLTWH(10, 62, 100, 6), rimShadowPaint);
+
+    canvas.restore();
+
+    // 4. Rounded bucket rim at the top
+    final rimRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(10, 56, 100, 10),
+      const Radius.circular(5),
+    );
+    canvas.drawRRect(rimRect, Paint()..color = AppColors.red);
+
+    final rimHighlight = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(14, 57.5, 92, 2.2),
+      const Radius.circular(1.1),
+    );
+    canvas.drawRRect(
+      rimHighlight,
+      Paint()..color = Colors.white.withValues(alpha: 0.28),
+    );
   }
 
   @override
