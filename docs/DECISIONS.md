@@ -118,5 +118,25 @@
 
 **Perhatian:** Bypass ini bersifat **SEMENTARA** untuk memfasilitasi preview antarmuka penemuan film tanpa login, dan **WAJIB DIHAPUS** setelah Fase 2 (Pop Access / Auth) selesai diimplementasikan.
 
+---
+
+## KEPUTUSAN-015 | Fase 4 | RPC save_top4 untuk Update Atomik Top 4
+
+**Keputusan:** Dibuat migration `supabase/migrations/008_save_top4.sql` dengan RPC `save_top4(p_movie_ids int[])` untuk menyimpan susunan 4 slot Top 4 pengguna.
+
+**Alasan:** Tabel `top4_items` memiliki constraint `unique (user_id, movie_id) deferrable initially deferred`. Saat pengguna menukar posisi slot (reorder) atau mengosongkan lalu mengganti slot, pengubahan baris per baris lewat HTTP REST rentan memicu konflik unique constraint atau meninggalkan data dalam keadaan tidak konsisten bila jaringan terputus di tengah jalan. RPC `save_top4` mengeksekusi penghapusan dan pemasukan slot dalam satu transaksi atomik. Di sisi Dart, `Top4Repository` tetap menyediakan fallback aman untuk skenario testing/offline.
+
+---
+
+## KEPUTUSAN-016 | Fase 4 | Komponen Reusable Top4Grid (2x2 Grid Interaktif)
+
+**Keputusan:** Membuat widget reusable `Top4Grid` di `lib/ui/widgets/top4_grid.dart` yang mengimplementasikan layout 2x2 sesuai frame Figma 06e–06j dan 14a–14b.
+- Pada mode normal: Menampilkan poster, nomor urut slot (1..4), judul film, dan navigasi ke Movie Details.
+- Pada mode edit: Menampilkan tombol silang `x` untuk mengosongkan slot, petunjuk drag handle, dan slot kosong dengan border putus-putus (`_DashedBorderPainter`) serta tombol `Add film` yang memanggil `MovieSearchPicker`.
+- Drag & Drop: Diimplementasikan menggunakan `LongPressDraggable<int>` dan `DragTarget<int>` bawaan Flutter tanpa menambahkan paket eksternal.
+
+**Alasan:** Memenuhi ketentuan FR-15 dan spesifikasi Fase 4 bahwa komponen Top 4 harus dapat dipakai ulang pada Layar 14 (Profile) di Fase 7.
+
+
 
 
