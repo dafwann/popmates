@@ -32,10 +32,10 @@
 | FR-22 | Cancel → cancel_plan RPC, konfirmasi dialog | ✅ Done (Fase 6A) | `data/supabase/ticket_repository.dart`, `ui/screens/pop_schedule` |
 | FR-23 | Finish → finish_plan RPC, disabled sebelum start_at | ✅ Done (Fase 6A) | `data/supabase/ticket_repository.dart`, `core/ticket_rules.dart`, `ui/screens/pop_schedule` |
 | FR-24 | Kartu Finished di Schedule → Review; hilang setelah review | ✅ Done (Fase 6A) | `core/ticket_rules.dart`, `ui/widgets/ticket_card_widget.dart` |
-| FR-25 | Ticket Box: semua kartu + tab filter | 🔄 Partial (Fase 1: view ticket_cards) | `supabase/migrations/004_views.sql` |
-| FR-26 | Accept/Decline → respond_invite RPC | 🔄 Partial (Fase 1: SQL respond_invite) | `supabase/migrations/005_functions.sql` |
+| FR-25 | Ticket Box: semua kartu + tab filter | ✅ Done (Fase 6B) | `ui/screens/ticket_box/ticket_box_screen.dart` |
+| FR-26 | Accept/Decline → respond_invite RPC | ✅ Done (Fase 6B) | `data/supabase/ticket_repository.dart`, `ui/screens/ticket_box` |
 | FR-27 | pg_cron expire Pending otomatis tiap menit | ✅ Done (Fase 1: SQL cron) | `supabase/migrations/006_cron.sql` |
-| FR-28 | State selain Pending = tampil saja di Ticket Box | ⬜ TODO | `ui/widgets/ticket_card.dart` |
+| FR-28 | State selain Pending = tampil saja di Ticket Box | ✅ Done (Fase 6B) | `ui/widgets/ticket_card_widget.dart`, `ui/screens/ticket_box` |
 | FR-29 | Pop Pass: badge state, tiket, daftar mates, Accept/Decline bila Pending | 🔄 Partial (Fase 1: view ticket_cards) | `supabase/migrations/004_views.sql` |
 | FR-30 | Write Review: bintang 1–10 wajib, teks opsional | 🔄 Partial (Fase 1: SQL constraint) | `supabase/migrations/001_tables.sql` |
 | FR-31 | Peserta review dari plan otomatis (Solo / Group) | 🔄 Partial (Fase 1: SQL policy) | `supabase/migrations/003_rls.sql` |
@@ -43,7 +43,7 @@
 | FR-33 | Mates Review: info film, kartu tiap peserta, Average from N | ⬜ TODO | `ui/screens/mates_review` |
 | FR-34 | Satu review per user per plan; satu mandiri per user per film | ✅ Done (Fase 1: unique index) | `supabase/migrations/001_tables.sql` |
 | FR-35 | Profile: username, email, Watched, Reviews, Top 4, Reset, Log out | ⬜ TODO | `ui/screens/profile` |
-| FR-36 | Badge tab Tickets = jumlah Pending, Realtime | 🔄 Partial (Fase 1: publication) | `supabase/migrations/007_realtime.sql` |
+| FR-36 | Badge tab Tickets = jumlah Pending, Realtime | ✅ Done (Fase 6B) | `providers/ticket_provider.dart`, `ui/widgets/main_shell.dart` |
 | FR-37 | State hanya berubah saat tombol ditekan (kecuali FR-27) | ✅ Done (Fase 1: RLS + RPC) | `supabase/migrations/003_rls.sql`, `005_functions.sql` |
 | FR-38 | State Finished/Canceled/Declined final | ✅ Done (Fase 1: RLS + RPC) | `supabase/migrations/005_functions.sql` |
 | FR-39 | Verifikasi email setelah Register | ⬜ TODO | `data/supabase/auth_repository.dart` |
@@ -58,7 +58,7 @@
 | NFR-01 | Platform Android | ✅ Done (Fase 0) | `--platforms=android`, org `com.popmates` |
 | NFR-02 | Performa ≤3 detik, skeleton | 🔄 Partial | Skeleton widget ada; implementasi per-layar di fase berikutnya |
 | NFR-03 | RLS + keamanan | ⬜ TODO | SQL migrations belum ditulis |
-| NFR-04 | Realtime Ticket Box + badge | ⬜ TODO | Arsitektur siap di router/shell |
+| NFR-04 | Realtime Ticket Box + badge | ✅ Done (Fase 6B) | `providers/ticket_provider.dart`, `ui/widgets/main_shell.dart` |
 | NFR-05 | Satu TicketCard, satu MovieSearchPicker | 🔄 Partial (Fase 3: MovieSearchPicker done) | `ui/widgets/movie_search_picker.dart` |
 | NFR-06 | Error + retry semua daftar | 🔄 Partial | `ErrorRetry` widget terpasang di Now Popping, Search, Details |
 | NFR-07 | Privasi: review Solo hanya penulis | ✅ Done (Fase 1: RLS) | `supabase/migrations/003_rls.sql` |

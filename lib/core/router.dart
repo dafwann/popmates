@@ -1,8 +1,10 @@
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import '../data/models/movie.dart';
+import '../providers/ticket_provider.dart';
 import '../ui/screens/bucket/bucket_screen.dart';
 import '../ui/screens/create_plan/create_plan_screen.dart';
 import '../ui/screens/movie_details/movie_details_screen.dart';
@@ -11,6 +13,7 @@ import '../ui/screens/now_popping/see_all_screen.dart';
 import '../ui/screens/placeholder_screen.dart';
 import '../ui/screens/pop_schedule/pop_schedule_screen.dart';
 import '../ui/screens/search/search_screen.dart';
+import '../ui/screens/ticket_box/ticket_box_screen.dart';
 import '../ui/widgets/main_shell.dart';
 
 // ─── Route names (used for named navigation) ─────────────────────────────────
@@ -35,6 +38,7 @@ class Routes {
 
   static const tickets = '/tickets';
   static const popPass = '/tickets/:planId';
+  static String popPassPath(String planId) => '/tickets/$planId';
 
   static const profile = '/profile';
 
@@ -85,8 +89,10 @@ GoRouter buildRouter() {
 
       // ── Main shell with 5-tab bottom nav ────────────────────────────────
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) =>
-            MainShell(navigationShell: shell, pendingCount: 0),
+        builder: (context, state, shell) {
+          final pendingCount = context.watch<TicketProvider?>()?.pendingCount ?? 0;
+          return MainShell(navigationShell: shell, pendingCount: pendingCount);
+        },
         branches: [
           // Tab 0 – Popping
           StatefulShellBranch(
@@ -152,8 +158,7 @@ GoRouter buildRouter() {
             routes: [
               GoRoute(
                 path: Routes.tickets,
-                builder: (_, __) =>
-                    const PlaceholderScreen(title: '09 Ticket Box'),
+                builder: (_, __) => const TicketBoxScreen(),
                 routes: [
                   GoRoute(
                     path: ':planId',

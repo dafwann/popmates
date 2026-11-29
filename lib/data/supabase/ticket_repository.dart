@@ -65,7 +65,40 @@ class TicketRepository {
     }
   }
 
+  /// Responds to a pending invitation via RPC `respond_invite`.
+  ///
+  /// [accept] = true to accept, false to decline.
+  /// Server rejects with 'invitation expired' if `start_at <= now()`.
+  /// Returns [Err] with a friendly Indonesian message on failure.
+  Future<Result<void>> respondInvite(String planId, bool accept) async {
+    try {
+      await client.rpc('respond_invite', params: {
+        'p_plan_id': planId,
+        'p_accept': accept,
+      });
+      return const Ok(null);
+    } on PostgrestException catch (e) {
+      return Err(_mapRespondError(e.message), cause: e);
+    } catch (e) {
+      return Err('Gagal merespons undangan. Coba lagi.', cause: e);
+    }
+  }
+
   // ─── Error mapping ────────────────────────────────────────────────────────
+
+  String _mapRespondError(String serverMsg) {
+    final msg = serverMsg.toLowerCase();
+    if (msg.contains('invitation expired')) {
+      // Figma 09k & 10c
+      return 'Jam tayang sudah lewat, tidak bisa Accept';
+    }
+    if (msg.contains('no pending invitation')) {
+      return 'Undangan sudah tidak berlaku atau sudah direspons.';
+    }
+    if (msg.contains('not found')) return 'Plan tidak ditemukan.';
+    if (msg.contains('not authenticated')) return 'Sesi habis. Silakan login ulang.';
+    return 'Gagal merespons undangan. Coba lagi.';
+  }
 
   String _mapCancelError(String serverMsg) {
     final msg = serverMsg.toLowerCase();

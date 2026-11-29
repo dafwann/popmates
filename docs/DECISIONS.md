@@ -181,6 +181,23 @@
 
 **Alasan:** Menjaga kesetiaan desain terhadap frame Figma 09e dan 10f tanpa memerlukan modifikasi migrasi SQL skema view yang sudah stabil.
 
+---
+
+## KEPUTUSAN-022 | Fase 6B | Supabase Realtime Fallback & Polling Ringan (FR-36, NFR-04)
+
+**Keputusan:** `TicketProvider` mendengarkan perubahan realtime pada tabel `plan_members` dengan filter `user_id = auth.uid()`. Bila koneksi realtime mengalami kegagalan, timeout, atau lingkungan tidak mendukung web socket (misal pada unit/widget test), provider tidak mengalami crash melainkan jatuh ke fallback polling ringan (setiap 30 detik) serta menyediakan pull-to-refresh pada UI.
+
+**Alasan:** Memenuhi ketentuan FR-36 dan NFR-04 serta mencegah kegagalan aplikasi akibat instabilitas jaringan socket di perangkat mobile.
+
+---
+
+## KEPUTUSAN-023 | Fase 6B | Dynamic Pending Badge pada Bottom Navigation
+
+**Keputusan:** Badge jumlah undangan Pending pada tab Tickets dihitung langsung dari `TicketProvider.pendingCount` (jumlah tiket berstatus `pending`) dan diintegrasikan secara reaktif ke `MainShell` melalui `context.watch<TicketProvider?>()?.pendingCount ?? 0`.
+
+**Alasan:** Memastikan badge jumlah undangan tertunda tampil secara konsisten di seluruh 5 tab navigasi utama tanpa duplikasi pemanggilan database.
+
+
 
 
 
