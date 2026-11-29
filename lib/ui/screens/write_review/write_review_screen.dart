@@ -277,25 +277,31 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
   Widget _buildStarRatingSection() {
     return Column(
       children: [
-        // 10 stars row
+        // 10 stars row (responsive with Expanded + FittedBox so it never overflows narrow screens)
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: List.generate(10, (index) {
             final starNumber = index + 1;
             final isFilled = starNumber <= _rating;
-            return GestureDetector(
-              onTap: () {
-                setState(() {
-                  _rating = starNumber;
-                });
-              },
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-                child: Icon(
-                  isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
-                  size: 28,
-                  color: isFilled ? AppColors.red : const Color(0xFFCFC8C2),
+            return Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _rating = starNumber;
+                  });
+                },
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Icon(
+                        isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
+                        size: 28,
+                        color: isFilled ? AppColors.red : const Color(0xFFCFC8C2),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             );

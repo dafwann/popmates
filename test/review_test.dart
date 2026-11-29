@@ -193,6 +193,29 @@ void main() {
       // Counter updates to 11/500
       expect(find.text('11/500'), findsOneWidget);
     });
+
+    testWidgets('10 stars do not overflow on narrow screens (360dp & 320dp)', (tester) async {
+      for (final width in [360.0, 320.0]) {
+        tester.view.physicalSize = Size(width, 800.0);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(createTestApp(
+          const WriteReviewScreen(
+            movie: testMovie,
+            planId: null,
+            planType: null,
+          ),
+        ));
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(10));
+        expect(tester.takeException(), isNull);
+      }
+    });
   });
 
   group('MatesReviewScreen Widget Tests (frames 12a-12g)', () {
