@@ -3,18 +3,26 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
+import 'data/supabase/bucket_repository.dart';
+import 'data/supabase/top4_repository.dart';
 import 'data/tmdb/tmdb_repository.dart';
+import 'providers/bucket_provider.dart';
 import 'providers/discover_provider.dart';
 import 'providers/movie_details_provider.dart';
 import 'providers/search_provider.dart';
+import 'providers/top4_provider.dart';
 
 class PopmatesApp extends StatefulWidget {
   const PopmatesApp({
     super.key,
     this.tmdbRepository,
+    this.bucketRepository,
+    this.top4Repository,
   });
 
   final TmdbRepository? tmdbRepository;
+  final BucketRepository? bucketRepository;
+  final Top4Repository? top4Repository;
 
   @override
   State<PopmatesApp> createState() => _PopmatesAppState();
@@ -23,11 +31,15 @@ class PopmatesApp extends StatefulWidget {
 class _PopmatesAppState extends State<PopmatesApp> {
   late final GoRouter _router;
   late final TmdbRepository _tmdbRepository;
+  late final BucketRepository _bucketRepository;
+  late final Top4Repository _top4Repository;
 
   @override
   void initState() {
     super.initState();
     _tmdbRepository = widget.tmdbRepository ?? TmdbRepository();
+    _bucketRepository = widget.bucketRepository ?? BucketRepository();
+    _top4Repository = widget.top4Repository ?? Top4Repository();
     _router = buildRouter();
   }
 
@@ -42,6 +54,8 @@ class _PopmatesAppState extends State<PopmatesApp> {
     return MultiProvider(
       providers: [
         Provider<TmdbRepository>.value(value: _tmdbRepository),
+        Provider<BucketRepository>.value(value: _bucketRepository),
+        Provider<Top4Repository>.value(value: _top4Repository),
         ChangeNotifierProvider(
           create: (_) => DiscoverProvider(tmdbRepository: _tmdbRepository),
         ),
@@ -49,7 +63,16 @@ class _PopmatesAppState extends State<PopmatesApp> {
           create: (_) => SearchProvider(tmdbRepository: _tmdbRepository),
         ),
         ChangeNotifierProvider(
-          create: (_) => MovieDetailsProvider(tmdbRepository: _tmdbRepository),
+          create: (_) => MovieDetailsProvider(
+            tmdbRepository: _tmdbRepository,
+            bucketRepository: _bucketRepository,
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => BucketProvider(bucketRepository: _bucketRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => Top4Provider(top4Repository: _top4Repository),
         ),
       ],
       child: MaterialApp.router(

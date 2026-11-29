@@ -1,13 +1,18 @@
 import 'package:flutter/foundation.dart';
 import '../core/result/result.dart';
 import '../data/models/movie.dart';
+import '../data/supabase/bucket_repository.dart';
 import '../data/tmdb/tmdb_repository.dart';
 
 class MovieDetailsProvider extends ChangeNotifier {
-  MovieDetailsProvider({required TmdbRepository tmdbRepository})
-      : _tmdb = tmdbRepository;
+  MovieDetailsProvider({
+    required TmdbRepository tmdbRepository,
+    BucketRepository? bucketRepository,
+  })  : _tmdb = tmdbRepository,
+        _bucketRepository = bucketRepository;
 
   final TmdbRepository _tmdb;
+  final BucketRepository? _bucketRepository;
 
   MovieDetails? _details;
   MovieDetails? get details => _details;
@@ -36,6 +41,15 @@ class MovieDetailsProvider extends ChangeNotifier {
     _saveError = null;
     notifyListeners();
 
+    // Check bucket status if repository is present
+    if (_bucketRepository != null) {
+      try {
+        _isInBucket = await _bucketRepository.isInBucket(movieId);
+      } catch (_) {
+        // Keep previous or false on error
+      }
+    }
+
     final result = await _tmdb.getMovieDetails(movieId);
     result.fold(
       (details) {
@@ -51,7 +65,6 @@ class MovieDetailsProvider extends ChangeNotifier {
   }
 
   /// Adds film to Want to Watch bucket (SRS FR-12).
-  /// In this phase, updates local state and provides hook for Supabase BucketRepository in Fase 4.
   Future<bool> planToWatch({Future<bool> Function(Movie movie)? onSave}) async {
     if (_details == null || _isSavingPlanToWatch) return false;
 
@@ -63,9 +76,11 @@ class MovieDetailsProvider extends ChangeNotifier {
       if (onSave != null) {
         final ok = await onSave(_details!.toMovie());
         if (!ok) throw Exception('Gagal menyimpan ke Bucket');
+      } else if (_bucketRepository != null) {
+        await _bucketRepository.addToBucket(_details!.toMovie());
       } else {
-        // Simulate local network delay if no repository connected yet
-        await Future.delayed(const Duration(milliseconds: 600));
+        // Fallback delay if no repository connected
+        await Future.delayed(const Duration(milliseconds: 400));
       }
 
       _isInBucket = true;
@@ -73,7 +88,7 @@ class MovieDetailsProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      _saveError = 'Gagal menyimpan ke Bucket. Silakan coba lagi.';
+      _saveError = 'Gagal menyimpan. Coba lagi.';
       _isSavingPlanToWatch = false;
       notifyListeners();
       return false;

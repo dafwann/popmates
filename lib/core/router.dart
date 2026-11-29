@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import '../ui/screens/bucket/bucket_screen.dart';
 import '../ui/screens/movie_details/movie_details_screen.dart';
 import '../ui/screens/now_popping/now_popping_screen.dart';
 import '../ui/screens/now_popping/see_all_screen.dart';
@@ -22,6 +23,7 @@ class Routes {
   static const seeAll = '/popping/see-all';
   static const search = '/search';
   static const movieDetails = '/movie/:id';
+  static String movieDetailsPath(int id) => '/movie/$id';
 
   static const bucket = '/bucket';
 
@@ -116,8 +118,7 @@ GoRouter buildRouter() {
             routes: [
               GoRoute(
                 path: Routes.bucket,
-                builder: (_, __) =>
-                    const PlaceholderScreen(title: '06 Popcorn Bucket'),
+                builder: (_, __) => const BucketScreen(),
               ),
             ],
           ),

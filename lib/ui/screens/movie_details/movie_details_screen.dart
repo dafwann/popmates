@@ -31,19 +31,45 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
     final success = await provider.planToWatch();
     if (!mounted) return;
 
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Film berhasil ditambahkan ke Bucket!'),
-          backgroundColor: AppColors.green,
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: const [
+              Icon(Icons.check_rounded, color: Colors.white, size: 20),
+              SizedBox(width: 10),
+              Text(
+                'Ditambahkan ke Want to watch',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: AppColors.ink,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          duration: const Duration(seconds: 2),
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(provider.saveError ?? 'Gagal menyimpan film'),
-          backgroundColor: AppColors.brightRed,
+          content: Text(
+            provider.saveError ?? 'Gagal menyimpan. Coba lagi.',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+          backgroundColor: AppColors.red,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -302,11 +328,28 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
           // Button 1: Plan to watch
           Expanded(
             child: provider.isInBucket
-                ? PillButton(
-                    label: 'Sudah di Bucket',
-                    color: AppColors.warmGray,
-                    textColor: AppColors.muted,
-                    onPressed: null,
+                ? Container(
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: AppColors.warmGray,
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Icon(Icons.check_rounded, size: 20, color: AppColors.green),
+                        SizedBox(width: 8),
+                        Text(
+                          'In your Bucket',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.green,
+                          ),
+                        ),
+                      ],
+                    ),
                   )
                 : PillButton(
                     label: 'Plan to watch',

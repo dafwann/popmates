@@ -35,23 +35,27 @@ class StarRating extends StatelessWidget {
     final empty = emptyColor ?? AppColors.line;
 
     if (!interactive) {
-      // Display mode: single star + number
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.star_rounded, color: filled, size: starSize),
-          if (showNumber) ...[
-            const SizedBox(width: 3),
-            Text(
-              rating == 0 ? '0.0' : rating.toStringAsFixed(1),
-              style: TextStyle(
-                fontSize: starSize * 0.75,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink,
+      // Display mode: single star + number (scale down to avoid overflow on extreme text scales)
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.star_rounded, color: filled, size: starSize),
+            if (showNumber) ...[
+              const SizedBox(width: 3),
+              Text(
+                rating == 0 ? '0.0' : rating.toStringAsFixed(1),
+                style: TextStyle(
+                  fontSize: starSize * 0.75,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink,
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       );
     }
 

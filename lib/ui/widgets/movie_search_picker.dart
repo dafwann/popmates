@@ -283,7 +283,26 @@ class _MovieSearchPickerState extends State<MovieSearchPicker> {
                     )
                   : null,
           onTap: isExcluded
-              ? null
+              ? () {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Row(
+                        children: const [
+                          Icon(Icons.info_outline_rounded, color: Colors.white, size: 20),
+                          SizedBox(width: 8),
+                          Text('Film sudah ada di Top 4'),
+                        ],
+                      ),
+                      backgroundColor: AppColors.brightRed,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                }
               : () {
                   if (widget.onSelect != null) {
                     widget.onSelect!(movie);
