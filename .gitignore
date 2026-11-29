@@ -1,0 +1,57 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code – commit launch.json template but NOT secrets files
+# If you copy launch.json to launch.local.json with real tokens, that stays local.
+.vscode/launch.local.json
+.vscode/*.secrets.json
+
+# ── Popmates secrets (never commit) ─────────────────────────────────────────
+.env
+.env.*
+secrets.dart
+dart_defines.json
+dart-defines.json
+# launch.json is committed (contains only placeholders)
+
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/

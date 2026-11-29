@@ -1,0 +1,15 @@
+CARA IMPORT KE FIGMA
+Isi: 145 frame (390 x 844) untuk semua layar aktif SRS v2.0: 01 Login (+Reset Password), 02 Register,
+03 Now Popping (+See all), 04 Search, 05 Movie Details, 06 Popcorn Bucket (Bucket/Top 4/Journal + MovieSearchPicker),
+07 Pop Schedule, 08 Create Plan, 09 Ticket Box, 10 Pop Pass, 11 Write Review, 12 Mates Review, 14 Profile.
+Layar 13 Notifications sengaja tidak dibuat karena di luar lingkup SRS v2.0 (bagian 2.6).
+
+Pilih salah satu:
+A. boards/ -> drag SVG satu halaman ke canvas Figma (disarankan, per halaman beserta semua state-nya).
+B. Popmates-UI-Board-Lengkap.svg -> seluruh 145 frame dalam satu board (berat, bisa lambat).
+C. frames/<halaman>/<state>.svg -> satu frame per file.
+
+Setelah import: tiap frame adalah group bernama "Frame/<kode> <state>". Pilih group -> Ctrl/Cmd+Alt+G (Frame selection).
+Font: Bricolage Grotesque (Google Font, ada di Figma). Jika teks jadi Inter, ganti font semua teks ke Bricolage Grotesque.
+Token: Red #c9182b | Bright red #e52b38 | Cream #fff0d8 | Butter #ffd36a | Background #fff9f3 | Warm gray #f4f1ed
+Ink #292525 | Muted #817b78 | Line #e9e2dc | Green #3b7d62. Radius kartu 18-24, tombol/field pill.

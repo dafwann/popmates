@@ -1,0 +1,71 @@
+# Popmates – Traceability Checklist
+
+> Status: `✅ Done` | `🔄 Partial` | `⬜ TODO` | `🚫 Out of Scope`
+
+---
+
+## Functional Requirements
+
+| ID | Deskripsi singkat | Status | File utama |
+|----|-------------------|--------|------------|
+| FR-01 | Register: Username/Email/Password, validasi, hint aturan | ✅ Done (Fase 0: validator) | `core/validators.dart` |
+| FR-02 | Username unik, trigger buat profil, gagal bersih | 🔄 Partial (Fase 1: SQL trigger) | `supabase/migrations/002_trigger.sql` |
+| FR-03 | Login email+password, loading, error | ⬜ TODO | `data/supabase/auth_repository.dart` |
+| FR-04 | Sesi dipertahankan, redirect ke Now Popping | ✅ Done (Fase 0: router redirect) | `core/router.dart` |
+| FR-05 | Log out dari Profile → Login | ⬜ TODO | `ui/screens/profile` |
+| FR-06 | Trending minggu ini, See all, infinite scroll, skeleton, retry | ✅ Done (Fase 3) | `data/tmdb/tmdb_repository.dart`, `ui/screens/now_popping` |
+| FR-07 | Search + filter All/Sci-Fi/Animation/Comedy, min 10 hasil | ✅ Done (Fase 3) | `data/tmdb/search_filter_helper.dart`, `ui/widgets/movie_search_picker.dart` |
+| FR-08 | Pick a vibe chip → discover genre | ✅ Done (Fase 3) | `data/tmdb/genre_mapping.dart`, `ui/screens/now_popping` |
+| FR-09 | Can't decide random 1 film | ✅ Done (Fase 3) | `data/tmdb/tmdb_repository.dart`, `ui/screens/now_popping` |
+| FR-10 | Banner Plan movie night → Create Plan | ✅ Done (Fase 3) | `ui/screens/now_popping/now_popping_screen.dart` |
+| FR-11 | Movie Details: judul, tahun, durasi, rating, genre, sinopsis, sutradara, 5 aktor | ✅ Done (Fase 3) | `data/models/movie.dart`, `ui/screens/movie_details` |
+| FR-12 | Plan to watch → upsert movies + bucket | ⬜ TODO | `data/supabase/bucket_repository.dart` |
+| FR-13 | Tombol Review/See review di Movie Details | ⬜ TODO | `ui/screens/movie_details` |
+| FR-14 | Tab Bucket: Want to watch, tombol Plan, film hilang saat Finish | ⬜ TODO | `ui/screens/bucket` |
+| FR-15 | Top 4: pilih film, hapus slot, drag reorder | ⬜ TODO | `ui/screens/bucket`, `data/supabase/top4_repository.dart` |
+| FR-16 | Tab Journal: plan Finished, tombol Review/See review | ⬜ TODO | `ui/screens/bucket` |
+| FR-17 | Form Create Plan: MOVIE/TYPE/DATE/TIME/LOCATION/Note validasi | ⬜ TODO | `ui/screens/create_plan` |
+| FR-18 | Plan Personal: host langsung Accepted, tanpa Accept/Decline | 🔄 Partial (Fase 1: SQL create_plan) | `supabase/migrations/005_functions.sql` |
+| FR-19 | Plan Group: TAG MATES exact match via find_profile | 🔄 Partial (Fase 1: SQL find_profile) | `supabase/migrations/005_functions.sql` |
+| FR-20 | Save plan → upsert movies + create_plan RPC → Schedule | 🔄 Partial (Fase 1: SQL create_plan) | `supabase/migrations/005_functions.sql` |
+| FR-21 | Pop Schedule: kalender + list Accepted+Finished-belum-review | 🔄 Partial (Fase 1: view ticket_cards) | `supabase/migrations/004_views.sql` |
+| FR-22 | Cancel → cancel_plan RPC, konfirmasi dialog | 🔄 Partial (Fase 1: SQL cancel_plan) | `supabase/migrations/005_functions.sql` |
+| FR-23 | Finish → finish_plan RPC, disabled sebelum start_at | 🔄 Partial (Fase 1: SQL finish_plan) | `supabase/migrations/005_functions.sql` |
+| FR-24 | Kartu Finished di Schedule → Review; hilang setelah review | 🔄 Partial (Fase 1: view ticket_cards.reviewed) | `supabase/migrations/004_views.sql` |
+| FR-25 | Ticket Box: semua kartu + tab filter | 🔄 Partial (Fase 1: view ticket_cards) | `supabase/migrations/004_views.sql` |
+| FR-26 | Accept/Decline → respond_invite RPC | 🔄 Partial (Fase 1: SQL respond_invite) | `supabase/migrations/005_functions.sql` |
+| FR-27 | pg_cron expire Pending otomatis tiap menit | ✅ Done (Fase 1: SQL cron) | `supabase/migrations/006_cron.sql` |
+| FR-28 | State selain Pending = tampil saja di Ticket Box | ⬜ TODO | `ui/widgets/ticket_card.dart` |
+| FR-29 | Pop Pass: badge state, tiket, daftar mates, Accept/Decline bila Pending | 🔄 Partial (Fase 1: view ticket_cards) | `supabase/migrations/004_views.sql` |
+| FR-30 | Write Review: bintang 1–10 wajib, teks opsional | 🔄 Partial (Fase 1: SQL constraint) | `supabase/migrations/001_tables.sql` |
+| FR-31 | Peserta review dari plan otomatis (Solo / Group) | 🔄 Partial (Fase 1: SQL policy) | `supabase/migrations/003_rls.sql` |
+| FR-32 | Review final, tidak bisa edit/hapus | ✅ Done (Fase 1: no UPDATE/DELETE) | `supabase/migrations/003_rls.sql` |
+| FR-33 | Mates Review: info film, kartu tiap peserta, Average from N | ⬜ TODO | `ui/screens/mates_review` |
+| FR-34 | Satu review per user per plan; satu mandiri per user per film | ✅ Done (Fase 1: unique index) | `supabase/migrations/001_tables.sql` |
+| FR-35 | Profile: username, email, Watched, Reviews, Top 4, Reset, Log out | ⬜ TODO | `ui/screens/profile` |
+| FR-36 | Badge tab Tickets = jumlah Pending, Realtime | 🔄 Partial (Fase 1: publication) | `supabase/migrations/007_realtime.sql` |
+| FR-37 | State hanya berubah saat tombol ditekan (kecuali FR-27) | ✅ Done (Fase 1: RLS + RPC) | `supabase/migrations/003_rls.sql`, `005_functions.sql` |
+| FR-38 | State Finished/Canceled/Declined final | ✅ Done (Fase 1: RLS + RPC) | `supabase/migrations/005_functions.sql` |
+| FR-39 | Verifikasi email setelah Register | ⬜ TODO | `data/supabase/auth_repository.dart` |
+| FR-40 | Reset password OTP 2 langkah dari Login dan Profile | ⬜ TODO | `ui/screens/reset_password` |
+
+---
+
+## Non-Functional Requirements
+
+| ID | Kategori | Status | Catatan |
+|----|----------|--------|---------|
+| NFR-01 | Platform Android | ✅ Done (Fase 0) | `--platforms=android`, org `com.popmates` |
+| NFR-02 | Performa ≤3 detik, skeleton | 🔄 Partial | Skeleton widget ada; implementasi per-layar di fase berikutnya |
+| NFR-03 | RLS + keamanan | ⬜ TODO | SQL migrations belum ditulis |
+| NFR-04 | Realtime Ticket Box + badge | ⬜ TODO | Arsitektur siap di router/shell |
+| NFR-05 | Satu TicketCard, satu MovieSearchPicker | 🔄 Partial (Fase 3: MovieSearchPicker done) | `ui/widgets/movie_search_picker.dart` |
+| NFR-06 | Error + retry semua daftar | 🔄 Partial | `ErrorRetry` widget terpasang di Now Popping, Search, Details |
+| NFR-07 | Privasi: review Solo hanya penulis | ✅ Done (Fase 1: RLS) | `supabase/migrations/003_rls.sql` |
+| NFR-08 | Layer UI/provider/repository | 🔄 Partial | TMDB repo, Discover/Search/Details provider & UI siap |
+| NFR-09 | Data TMDB minimal (upsert) | ⬜ TODO | `movie_store_repository` (Fase 4) |
+| NFR-10 | Unit + widget test | 🔄 Partial | 58 unit & widget tests lulus |
+| NFR-11 | APK build | ⬜ TODO | `flutter build apk --release` di fase akhir |
+| NFR-12 | Token via --dart-define, tidak di-commit | ✅ Done (Fase 0) | `config.dart`, `.gitignore`, `launch.json` |
+| NFR-13 | Supabase operasional | ⬜ TODO | Manual setup sebelum presentasi |
+| NFR-14 | Email via Supabase Auth | ⬜ TODO | Manual setup dashboard |
