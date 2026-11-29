@@ -22,6 +22,7 @@ class TicketCardWidget extends StatelessWidget {
     required this.ticket,
     this.isScheduleContext = true,
     this.isFinishLoading = false,
+    this.onTap,
     this.onCancel,
     this.onFinish,
     this.onReview,
@@ -36,6 +37,9 @@ class TicketCardWidget extends StatelessWidget {
 
   /// True while finish RPC is in-flight (shows loading on Finish button).
   final bool isFinishLoading;
+
+  /// Optional card tap callback (e.g. navigate to Pop Pass in Ticket Box).
+  final VoidCallback? onTap;
 
   final VoidCallback? onCancel;
   final VoidCallback? onFinish;
@@ -113,100 +117,104 @@ class TicketCardWidget extends StatelessWidget {
     final timeStr = _formatCardTime(localStart);
     final metaLine = _buildMetaLine();
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
-      decoration: BoxDecoration(
-        color: scheme.fill,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: scheme.border, width: 1.5),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Top row: poster + info ─────────────────────────────────────
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Poster
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: _buildPoster(),
-                ),
-                const SizedBox(width: 12),
-                // Info column
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Title + badge row
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              ticket.movieTitle,
-                              style: TextStyle(
-                                fontFamily: 'BricolageGrotesque',
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                                color: scheme.text,
-                                height: 1.2,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+        decoration: BoxDecoration(
+          color: scheme.fill,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: scheme.border, width: 1.5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Top row: poster + info ─────────────────────────────────────
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Poster
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: _buildPoster(),
+                  ),
+                  const SizedBox(width: 12),
+                  // Info column
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Title + badge row
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                ticket.movieTitle,
+                                style: TextStyle(
+                                  fontFamily: 'BricolageGrotesque',
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                  color: scheme.text,
+                                  height: 1.2,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          StateBadge(
-                            status: StateBadge.fromString(ticket.status),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      // Date · time
-                      _IconRow(
-                        icon: Icons.access_time_rounded,
-                        label: '$dateStr · $timeStr',
-                        color: scheme.subtext,
-                      ),
-                      if (ticket.location != null &&
-                          ticket.location!.isNotEmpty) ...[
-                        const SizedBox(height: 2),
+                            const SizedBox(width: 6),
+                            StateBadge(
+                              status: StateBadge.fromString(ticket.status),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        // Date · time
                         _IconRow(
-                          icon: Icons.location_on_outlined,
-                          label: ticket.location!,
+                          icon: Icons.access_time_rounded,
+                          label: '$dateStr · $timeStr',
                           color: scheme.subtext,
                         ),
-                      ],
-                      const SizedBox(height: 4),
-                      // Meta: "GROUP · HOST ALEX" or "PERSONAL"
-                      Text(
-                        metaLine,
-                        style: TextStyle(
-                          fontFamily: 'BricolageGrotesque',
-                          fontWeight: FontWeight.w700,
-                          fontSize: 10,
-                          color: scheme.meta,
-                          letterSpacing: 1.2,
+                        if (ticket.location != null &&
+                            ticket.location!.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          _IconRow(
+                            icon: Icons.location_on_outlined,
+                            label: ticket.location!,
+                            color: scheme.subtext,
+                          ),
+                        ],
+                        const SizedBox(height: 4),
+                        // Meta: "GROUP · HOST ALEX" or "PERSONAL"
+                        Text(
+                          metaLine,
+                          style: TextStyle(
+                            fontFamily: 'BricolageGrotesque',
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10,
+                            color: scheme.meta,
+                            letterSpacing: 1.2,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
 
-            // ── Action buttons ─────────────────────────────────────────────
-            if (actions.cancelEnabled ||
-                actions.finishVisible ||
-                actions.reviewVisible ||
-                actions.acceptDeclineVisible) ...[
-              const SizedBox(height: 12),
-              _buildButtons(actions, scheme),
+              // ── Action buttons ─────────────────────────────────────────────
+              if (actions.cancelEnabled ||
+                  actions.finishVisible ||
+                  actions.reviewVisible ||
+                  actions.acceptDeclineVisible) ...[
+                const SizedBox(height: 12),
+                _buildButtons(actions, scheme),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

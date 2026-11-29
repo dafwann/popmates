@@ -28,10 +28,10 @@
 | FR-18 | Plan Personal: host langsung Accepted, tanpa Accept/Decline | ✅ Done (Fase 5) | `supabase/migrations/005_functions.sql`, `ui/screens/create_plan/create_plan_screen.dart` |
 | FR-19 | Plan Group: TAG MATES exact match via find_profile | ✅ Done (Fase 5) | `supabase/migrations/005_functions.sql`, `data/supabase/plan_repository.dart`, `providers/create_plan_provider.dart` |
 | FR-20 | Save plan → upsert movies + create_plan RPC → Schedule | ✅ Done (Fase 5) | `supabase/migrations/005_functions.sql`, `data/supabase/plan_repository.dart`, `providers/create_plan_provider.dart` |
-| FR-21 | Pop Schedule: kalender + list Accepted+Finished-belum-review | 🔄 Partial (Fase 1: view ticket_cards) | `supabase/migrations/004_views.sql` |
-| FR-22 | Cancel → cancel_plan RPC, konfirmasi dialog | 🔄 Partial (Fase 1: SQL cancel_plan) | `supabase/migrations/005_functions.sql` |
-| FR-23 | Finish → finish_plan RPC, disabled sebelum start_at | 🔄 Partial (Fase 1: SQL finish_plan) | `supabase/migrations/005_functions.sql` |
-| FR-24 | Kartu Finished di Schedule → Review; hilang setelah review | 🔄 Partial (Fase 1: view ticket_cards.reviewed) | `supabase/migrations/004_views.sql` |
+| FR-21 | Pop Schedule: kalender + list Accepted+Finished-belum-review | ✅ Done (Fase 6A) | `lib/ui/screens/pop_schedule/pop_schedule_screen.dart`, `core/ticket_rules.dart` |
+| FR-22 | Cancel → cancel_plan RPC, konfirmasi dialog | ✅ Done (Fase 6A) | `data/supabase/ticket_repository.dart`, `ui/screens/pop_schedule` |
+| FR-23 | Finish → finish_plan RPC, disabled sebelum start_at | ✅ Done (Fase 6A) | `data/supabase/ticket_repository.dart`, `core/ticket_rules.dart`, `ui/screens/pop_schedule` |
+| FR-24 | Kartu Finished di Schedule → Review; hilang setelah review | ✅ Done (Fase 6A) | `core/ticket_rules.dart`, `ui/widgets/ticket_card_widget.dart` |
 | FR-25 | Ticket Box: semua kartu + tab filter | 🔄 Partial (Fase 1: view ticket_cards) | `supabase/migrations/004_views.sql` |
 | FR-26 | Accept/Decline → respond_invite RPC | 🔄 Partial (Fase 1: SQL respond_invite) | `supabase/migrations/005_functions.sql` |
 | FR-27 | pg_cron expire Pending otomatis tiap menit | ✅ Done (Fase 1: SQL cron) | `supabase/migrations/006_cron.sql` |

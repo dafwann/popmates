@@ -165,6 +165,23 @@
 
 **Alasan:** Sesuai spesifikasi frame Figma 08q agar pengguna tidak perlu mengisi ulang form dari awal jika terjadi gangguan koneksi sesaat.
 
+---
+
+## KEPUTUSAN-020 | Fase 6A | Penyaringan Klien untuk Pop Schedule (FR-21)
+
+**Keputusan:** Pop Schedule mengambil seluruh tiket pengguna dari view `ticket_cards` lalu menyaring tiket di sisi klien: hanya tiket dengan status `accepted` dan `finished` dengan `reviewed = false` yang ditampilkan pada jadwal dan titik kalender. Tiket berstatus `pending`, `declined`, dan `canceled` disaring keluar.
+
+**Alasan:** Memenuhi ketentuan FR-21 dan menyederhanakan sinkronisasi antara Pop Schedule dan Ticket Box dengan satu sumber data `TicketProvider`.
+
+---
+
+## KEPUTUSAN-021 | Fase 6A | Warna State Canceled & Role Host Meta Label
+
+**Keputusan:** Warna kartu dan badge `Canceled` menggunakan border abu `#B8B1AB` / `#CFC8C2` dengan fill `#EFEBE7` (sesuai SVG Figma frame 09e dan 10f). Meta label tiket Group menampilkan `GROUP · HOST (YOU)` bila user saat ini adalah host, atau `GROUP` bila host adalah user lain (karena kolom `host_username` tidak langsung ada di view `ticket_cards` 004_views.sql).
+
+**Alasan:** Menjaga kesetiaan desain terhadap frame Figma 09e dan 10f tanpa memerlukan modifikasi migrasi SQL skema view yang sudah stabil.
+
+
 
 
 
