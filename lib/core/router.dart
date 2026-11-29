@@ -9,6 +9,7 @@ import '../ui/screens/movie_details/movie_details_screen.dart';
 import '../ui/screens/now_popping/now_popping_screen.dart';
 import '../ui/screens/now_popping/see_all_screen.dart';
 import '../ui/screens/placeholder_screen.dart';
+import '../ui/screens/pop_schedule/pop_schedule_screen.dart';
 import '../ui/screens/search/search_screen.dart';
 import '../ui/widgets/main_shell.dart';
 
@@ -130,8 +131,10 @@ GoRouter buildRouter() {
             routes: [
               GoRoute(
                 path: Routes.schedule,
-                builder: (_, __) =>
-                    const PlaceholderScreen(title: '07 Pop Schedule'),
+                builder: (context, state) => PopScheduleScreen(
+                  showSuccessSnackbar:
+                      state.extra is String ? state.extra as String : null,
+                ),
                 routes: [
                   GoRoute(
                     path: 'create-plan',

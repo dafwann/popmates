@@ -113,7 +113,7 @@ class _CreatePlanScreenState extends State<CreatePlanScreen> {
     final provider = context.read<CreatePlanProvider>();
     final success = await provider.savePlan();
     if (success && mounted) {
-      context.go(Routes.schedule);
+      context.go(Routes.schedule, extra: 'Plan tersimpan');
     }
   }
 
