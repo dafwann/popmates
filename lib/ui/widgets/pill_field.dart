@@ -18,6 +18,7 @@ class PillField extends StatelessWidget {
     this.onSubmitted,
     this.focusNode,
     this.suffixIcon,
+    this.prefixIcon,
     this.autofocus = false,
     this.enabled = true,
     this.maxLines = 1,
@@ -37,6 +38,7 @@ class PillField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final FocusNode? focusNode;
   final Widget? suffixIcon;
+  final Widget? prefixIcon;
   final bool autofocus;
   final bool enabled;
   final int? maxLines;
@@ -64,6 +66,7 @@ class PillField extends StatelessWidget {
         helperText: helperText,
         helperMaxLines: 3,
         errorText: errorText,
+        prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
       ),
     );

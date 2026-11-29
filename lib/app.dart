@@ -4,9 +4,11 @@ import 'package:provider/provider.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/supabase/bucket_repository.dart';
+import 'data/supabase/plan_repository.dart';
 import 'data/supabase/top4_repository.dart';
 import 'data/tmdb/tmdb_repository.dart';
 import 'providers/bucket_provider.dart';
+import 'providers/create_plan_provider.dart';
 import 'providers/discover_provider.dart';
 import 'providers/movie_details_provider.dart';
 import 'providers/search_provider.dart';
@@ -18,11 +20,13 @@ class PopmatesApp extends StatefulWidget {
     this.tmdbRepository,
     this.bucketRepository,
     this.top4Repository,
+    this.planRepository,
   });
 
   final TmdbRepository? tmdbRepository;
   final BucketRepository? bucketRepository;
   final Top4Repository? top4Repository;
+  final PlanRepository? planRepository;
 
   @override
   State<PopmatesApp> createState() => _PopmatesAppState();
@@ -33,6 +37,7 @@ class _PopmatesAppState extends State<PopmatesApp> {
   late final TmdbRepository _tmdbRepository;
   late final BucketRepository _bucketRepository;
   late final Top4Repository _top4Repository;
+  late final PlanRepository _planRepository;
 
   @override
   void initState() {
@@ -40,6 +45,7 @@ class _PopmatesAppState extends State<PopmatesApp> {
     _tmdbRepository = widget.tmdbRepository ?? TmdbRepository();
     _bucketRepository = widget.bucketRepository ?? BucketRepository();
     _top4Repository = widget.top4Repository ?? Top4Repository();
+    _planRepository = widget.planRepository ?? PlanRepository();
     _router = buildRouter();
   }
 
@@ -56,6 +62,7 @@ class _PopmatesAppState extends State<PopmatesApp> {
         Provider<TmdbRepository>.value(value: _tmdbRepository),
         Provider<BucketRepository>.value(value: _bucketRepository),
         Provider<Top4Repository>.value(value: _top4Repository),
+        Provider<PlanRepository>.value(value: _planRepository),
         ChangeNotifierProvider(
           create: (_) => DiscoverProvider(tmdbRepository: _tmdbRepository),
         ),
@@ -73,6 +80,9 @@ class _PopmatesAppState extends State<PopmatesApp> {
         ),
         ChangeNotifierProvider(
           create: (_) => Top4Provider(top4Repository: _top4Repository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => CreatePlanProvider(planRepository: _planRepository),
         ),
       ],
       child: MaterialApp.router(

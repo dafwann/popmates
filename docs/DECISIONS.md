@@ -137,6 +137,35 @@
 
 **Alasan:** Memenuhi ketentuan FR-15 dan spesifikasi Fase 4 bahwa komponen Top 4 harus dapat dipakai ulang pada Layar 14 (Profile) di Fase 7.
 
+---
+
+## KEPUTUSAN-017 | Fase 5 | Tag Mates Exact Match UX (FR-19)
+
+**Keputusan:** Mengikuti ketentuan FR-19 dan alur frame 08h..08n:
+- Input username di-debounce (~300ms) sebelum memanggil RPC `find_profile`.
+- Hasil pencarian ditampilkan sebagai tile search result (08j) dengan inisial avatar dan label `Tap to add`. Username TIDAK otomatis menjadi chip sebelum pengguna menekan tile tersebut (08i).
+- Penolakan ditampilkan sebagai teks peringatan merah: diri sendiri (08m), tidak ditemukan (08l), dan duplikat (08n).
+- Setelah ditekan, username menjadi chip merah dengan ikon silang `x` untuk menghapus (08k).
+
+**Alasan:** Menjaga privasi agar tidak menampilkan daftar pengguna (mencegah enumerasi user), serta memastikan akurasi pengguna yang diundang ke plan Group.
+
+---
+
+## KEPUTUSAN-018 | Fase 5 | Validasi Waktu Masa Lalu Klien & Server (FR-17)
+
+**Keputusan:** Validasi tanggal dan jam masa lalu dilakukan secara responsif di sisi klien: jika gabungan tanggal dan waktu yang dipilih < waktu perangkat, teks peringatan `Tanggal dan jam tidak boleh sudah lewat` ditampilkan (08o) dan tombol Save plan dinonaktifkan. Server PostgreSQL tetap menjadi penentu akhir saat RPC `create_plan` dijalankan (`p_start_at <= now()`).
+
+**Alasan:** Memberikan feedback instan yang ramah di antarmuka (mencegah kegagalan HTTP roundtrip yang tidak perlu) sekaligus menjamin integritas data di level database.
+
+---
+
+## KEPUTUSAN-019 | Fase 5 | Preservasi Data Form saat Gagal Simpan (FR-20 / 08q)
+
+**Keputusan:** Jika RPC `create_plan` gagal (akibat jaringan atau error server), banner/toast merah `Gagal menyimpan plan. Coba lagi.` ditampilkan di atas tombol Save plan, sementara seluruh data form (film yang dipilih, tipe, tanggal, waktu, lokasi, daftar mates, dan catatan) tetap utuh dipertahankan.
+
+**Alasan:** Sesuai spesifikasi frame Figma 08q agar pengguna tidak perlu mengisi ulang form dari awal jika terjadi gangguan koneksi sesaat.
+
+
 
 
 

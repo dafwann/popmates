@@ -24,10 +24,10 @@
 | FR-14 | Tab Bucket: Want to watch, tombol Plan, film hilang saat Finish | ✅ Done (Fase 4) | `data/supabase/bucket_repository.dart`, `providers/bucket_provider.dart`, `ui/widgets/bucket_card.dart`, `ui/screens/bucket` |
 | FR-15 | Top 4: pilih film, hapus slot, drag reorder | ✅ Done (Fase 4) | `supabase/migrations/008_save_top4.sql`, `data/supabase/top4_repository.dart`, `providers/top4_provider.dart`, `ui/widgets/top4_grid.dart`, `ui/screens/bucket` |
 | FR-16 | Tab Journal: plan Finished, tombol Review/See review | ⬜ TODO | `ui/screens/bucket` |
-| FR-17 | Form Create Plan: MOVIE/TYPE/DATE/TIME/LOCATION/Note validasi | ⬜ TODO | `ui/screens/create_plan` |
-| FR-18 | Plan Personal: host langsung Accepted, tanpa Accept/Decline | 🔄 Partial (Fase 1: SQL create_plan) | `supabase/migrations/005_functions.sql` |
-| FR-19 | Plan Group: TAG MATES exact match via find_profile | 🔄 Partial (Fase 1: SQL find_profile) | `supabase/migrations/005_functions.sql` |
-| FR-20 | Save plan → upsert movies + create_plan RPC → Schedule | 🔄 Partial (Fase 1: SQL create_plan) | `supabase/migrations/005_functions.sql` |
+| FR-17 | Form Create Plan: MOVIE/TYPE/DATE/TIME/LOCATION/Note validasi | ✅ Done (Fase 5) | `ui/screens/create_plan/create_plan_screen.dart`, `providers/create_plan_provider.dart` |
+| FR-18 | Plan Personal: host langsung Accepted, tanpa Accept/Decline | ✅ Done (Fase 5) | `supabase/migrations/005_functions.sql`, `ui/screens/create_plan/create_plan_screen.dart` |
+| FR-19 | Plan Group: TAG MATES exact match via find_profile | ✅ Done (Fase 5) | `supabase/migrations/005_functions.sql`, `data/supabase/plan_repository.dart`, `providers/create_plan_provider.dart` |
+| FR-20 | Save plan → upsert movies + create_plan RPC → Schedule | ✅ Done (Fase 5) | `supabase/migrations/005_functions.sql`, `data/supabase/plan_repository.dart`, `providers/create_plan_provider.dart` |
 | FR-21 | Pop Schedule: kalender + list Accepted+Finished-belum-review | 🔄 Partial (Fase 1: view ticket_cards) | `supabase/migrations/004_views.sql` |
 | FR-22 | Cancel → cancel_plan RPC, konfirmasi dialog | 🔄 Partial (Fase 1: SQL cancel_plan) | `supabase/migrations/005_functions.sql` |
 | FR-23 | Finish → finish_plan RPC, disabled sebelum start_at | 🔄 Partial (Fase 1: SQL finish_plan) | `supabase/migrations/005_functions.sql` |
@@ -64,7 +64,7 @@
 | NFR-07 | Privasi: review Solo hanya penulis | ✅ Done (Fase 1: RLS) | `supabase/migrations/003_rls.sql` |
 | NFR-08 | Layer UI/provider/repository | 🔄 Partial | TMDB repo, Discover/Search/Details provider & UI siap |
 | NFR-09 | Data TMDB minimal (upsert) | ✅ Done (Fase 4) | `data/supabase/movie_store_repository.dart` |
-| NFR-10 | Unit + widget test | 🔄 Partial | 69 unit & widget tests lulus |
+| NFR-10 | Unit + widget test | 🔄 Partial | 86 unit & widget tests lulus |
 | NFR-11 | APK build | ⬜ TODO | `flutter build apk --release` di fase akhir |
 | NFR-12 | Token via --dart-define, tidak di-commit | ✅ Done (Fase 0) | `config.dart`, `.gitignore`, `launch.json` |
 | NFR-13 | Supabase operasional | ⬜ TODO | Manual setup sebelum presentasi |

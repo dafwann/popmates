@@ -2,7 +2,9 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import '../data/models/movie.dart';
 import '../ui/screens/bucket/bucket_screen.dart';
+import '../ui/screens/create_plan/create_plan_screen.dart';
 import '../ui/screens/movie_details/movie_details_screen.dart';
 import '../ui/screens/now_popping/now_popping_screen.dart';
 import '../ui/screens/now_popping/see_all_screen.dart';
@@ -133,8 +135,9 @@ GoRouter buildRouter() {
                 routes: [
                   GoRoute(
                     path: 'create-plan',
-                    builder: (_, __) =>
-                        const PlaceholderScreen(title: '08 Create Plan'),
+                    builder: (context, state) => CreatePlanScreen(
+                      initialMovie: state.extra is Movie ? state.extra as Movie : null,
+                    ),
                   ),
                 ],
               ),
