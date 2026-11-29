@@ -49,17 +49,18 @@ class MovieCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Poster image
+            // Poster image with exact 2:3 aspect ratio
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: AspectRatio(
-                aspectRatio: 2 / 3,
+              child: SizedBox(
+                width: width,
+                height: width * 1.5,
                 child: _buildPosterImage(),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
 
-            // Title
+            // Title (strictly single line with ellipsis to prevent overflow)
             Text(
               movie.title,
               maxLines: 1,
@@ -78,19 +79,22 @@ class MovieCard extends StatelessWidget {
                 if (movie.releaseYear.isNotEmpty) ...[
                   Text(
                     movie.releaseYear,
+                    maxLines: 1,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.muted,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   const Text('·', style: TextStyle(color: AppColors.muted)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                 ],
-                StarRating(
-                  rating: movie.voteAverage,
-                  starSize: 14,
+                Flexible(
+                  child: StarRating(
+                    rating: movie.voteAverage,
+                    starSize: 14,
+                  ),
                 ),
               ],
             ),
@@ -128,6 +132,7 @@ class MovieCard extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     movie.title,
@@ -145,6 +150,7 @@ class MovieCard extends StatelessWidget {
                       if (movie.releaseYear.isNotEmpty) ...[
                         Text(
                           movie.releaseYear,
+                          maxLines: 1,
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.muted,
@@ -153,9 +159,11 @@ class MovieCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                       ],
-                      StarRating(
-                        rating: movie.voteAverage,
-                        starSize: 16,
+                      Flexible(
+                        child: StarRating(
+                          rating: movie.voteAverage,
+                          starSize: 16,
+                        ),
                       ),
                     ],
                   ),

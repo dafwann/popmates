@@ -274,20 +274,33 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
                       final isActive = discover.activeVibes.contains(v);
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
-                        child: FilterChip(
-                          selected: isActive,
-                          label: Text(v.label),
-                          selectedColor: AppColors.red,
-                          backgroundColor: AppColors.warmGray,
-                          labelStyle: TextStyle(
-                            color: isActive ? Colors.white : AppColors.ink,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => discover.toggleVibe(v),
+                            borderRadius: BorderRadius.circular(100),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              constraints: const BoxConstraints(minHeight: 40),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 8,
+                              ),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: isActive ? AppColors.red : AppColors.warmGray,
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                              child: Text(
+                                v.label,
+                                style: TextStyle(
+                                  color: isActive ? Colors.white : AppColors.ink,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
                           ),
-                          shape: const StadiumBorder(),
-                          side: BorderSide.none,
-                          showCheckmark: false,
-                          onSelected: (_) => discover.toggleVibe(v),
                         ),
                       );
                     }).toList(),
@@ -309,9 +322,16 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
   }
 
   Widget _buildMovieList(BuildContext context, DiscoverProvider discover) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    const cardWidth = 140.0;
+    const posterHeight = cardWidth * 1.5; // 210.0
+    // Dynamic text block height calculated to prevent bottom overflow at any font scale
+    final textBlockHeight = 6 + textScaler.scale(20) + 2 + textScaler.scale(18) + 16;
+    final listHeight = posterHeight + textBlockHeight;
+
     if (discover.isLoadingCurrent) {
       return SizedBox(
-        height: 240,
+        height: listHeight,
         child: Skeletonizer(
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
@@ -319,7 +339,7 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
             itemCount: 4,
             separatorBuilder: (_, __) => const SizedBox(width: 14),
             itemBuilder: (_, __) => Container(
-              width: 140,
+              width: cardWidth,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
@@ -351,7 +371,7 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
     }
 
     return SizedBox(
-      height: 250,
+      height: listHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -361,7 +381,7 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
           final m = movies[index];
           return MovieCard(
             movie: m,
-            width: 140,
+            width: cardWidth,
             onTap: () => context.push('/movie/${m.id}'),
           );
         },

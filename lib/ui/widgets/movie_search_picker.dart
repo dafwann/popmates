@@ -130,20 +130,33 @@ class _MovieSearchPickerState extends State<MovieSearchPicker> {
                   final isSelected = searchProvider.currentFilter == f;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: FilterChip(
-                      selected: isSelected,
-                      label: Text(f.label),
-                      selectedColor: AppColors.red,
-                      backgroundColor: AppColors.warmGray,
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.ink,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => searchProvider.setFilter(f),
+                        borderRadius: BorderRadius.circular(100),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          constraints: const BoxConstraints(minHeight: 38),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: isSelected ? AppColors.red : AppColors.warmGray,
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: Text(
+                            f.label,
+                            style: TextStyle(
+                              color: isSelected ? Colors.white : AppColors.ink,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
                       ),
-                      shape: const StadiumBorder(),
-                      side: BorderSide.none,
-                      showCheckmark: false,
-                      onSelected: (_) => searchProvider.setFilter(f),
                     ),
                   );
                 }).toList(),

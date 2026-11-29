@@ -55,3 +55,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+.env.local
+
+.env.local
+.vscode/launch.json
+android/build/
