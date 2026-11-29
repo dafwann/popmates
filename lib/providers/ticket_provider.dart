@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/result/result.dart';
 import '../core/ticket_rules.dart';
+import '../data/models/pop_pass_data.dart';
 import '../data/models/ticket_card.dart';
 import '../data/supabase/ticket_repository.dart';
 
@@ -93,6 +94,11 @@ class TicketProvider extends ChangeNotifier {
     final result = await _repo.respondInvite(planId, accept);
     if (result.isOk) await refresh();
     return result;
+  }
+
+  /// Fetches rich details for Screen 10 Pop Pass (frames 10a-10i).
+  Future<PopPassData?> getPopPassDetails(String planId) {
+    return _repo.fetchPopPassDetails(planId);
   }
 
   // ─── Realtime Subscription (FR-36, NFR-04) ────────────────────────────────

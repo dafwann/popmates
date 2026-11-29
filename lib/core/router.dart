@@ -11,6 +11,7 @@ import '../ui/screens/movie_details/movie_details_screen.dart';
 import '../ui/screens/now_popping/now_popping_screen.dart';
 import '../ui/screens/now_popping/see_all_screen.dart';
 import '../ui/screens/placeholder_screen.dart';
+import '../ui/screens/pop_pass/pop_pass_screen.dart';
 import '../ui/screens/pop_schedule/pop_schedule_screen.dart';
 import '../ui/screens/search/search_screen.dart';
 import '../ui/screens/ticket_box/ticket_box_screen.dart';
@@ -162,9 +163,8 @@ GoRouter buildRouter() {
                 routes: [
                   GoRoute(
                     path: ':planId',
-                    builder: (context, state) => PlaceholderScreen(
-                      title:
-                          '10 Pop Pass – ${state.pathParameters['planId']}',
+                    builder: (context, state) => PopPassScreen(
+                      planId: state.pathParameters['planId'] ?? '',
                     ),
                   ),
                 ],

@@ -122,3 +122,14 @@ List<T> filterForSchedule<T>(
     return false;
   }).toList();
 }
+
+/// Generates the Pop Pass ticket code (SRS FR-29, UC18):
+/// "POP-" + first 4 hex characters of planId in uppercase + "-" + host username in uppercase.
+/// Example: POP-0421-ALEX
+String generateTicketCode(String planId, String hostUsername) {
+  final cleanId = planId.replaceAll('-', '');
+  final hexPart = (cleanId.length >= 4 ? cleanId.substring(0, 4) : cleanId.padRight(4, '0')).toUpperCase();
+  final hostPart = hostUsername.trim().toUpperCase();
+  return 'POP-$hexPart-$hostPart';
+}
+

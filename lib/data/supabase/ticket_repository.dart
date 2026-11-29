@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/result/result.dart';
+import '../models/pop_pass_data.dart';
 import '../models/ticket_card.dart';
 
 /// Repository for ticket_cards view queries and plan action RPCs.
@@ -30,6 +32,113 @@ class TicketRepository {
     return (rows as List)
         .map((e) => TicketCard.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  /// Fetches comprehensive plan data and member list for Pop Pass (Screen 10).
+  ///
+  /// Reads from `plans` join `movies`, and `plan_members` join `profiles`.
+  /// Uses RLS (users can read plans and members of plans they participate in).
+  Future<PopPassData?> fetchPopPassDetails(String planId) async {
+    try {
+      final currentUserId = client.auth.currentUser?.id;
+
+      // 1. Fetch from plans joined with movies
+      final planRow = await client
+          .from('plans')
+          .select('id, type, start_at, location, note, host_id, movies(id, title, poster_path, release_date)')
+          .eq('id', planId)
+          .maybeSingle();
+
+      if (planRow == null) {
+        // Fallback to ticket_cards view
+        final tcRow = await client
+            .from('ticket_cards')
+            .select()
+            .eq('plan_id', planId)
+            .maybeSingle();
+
+        if (tcRow == null) return null;
+        final card = TicketCard.fromJson(tcRow);
+        return PopPassData(
+          planId: card.planId,
+          movieId: card.movieId,
+          movieTitle: card.movieTitle,
+          posterPath: card.posterPath,
+          releaseDate: card.releaseDate,
+          startAt: card.startAt,
+          location: card.location,
+          note: card.note,
+          planType: card.planType,
+          hostId: card.hostId,
+          hostUsername: card.role == 'host' ? 'you' : 'host',
+          myStatus: card.status,
+          myRole: card.role,
+        );
+      }
+
+      final movie = planRow['movies'] as Map<String, dynamic>?;
+      final hostId = planRow['host_id'] as String;
+
+      // 2. Fetch members joined with profiles
+      final memberRows = await client
+          .from('plan_members')
+          .select('user_id, role, status, profiles(username)')
+          .eq('plan_id', planId);
+
+      final membersList = (memberRows as List? ?? []);
+
+      String hostUsername = 'host';
+      String myStatus = 'pending';
+      String myRole = 'mate';
+
+      final mates = <PlanMate>[];
+
+      for (final m in membersList) {
+        final mUserId = m['user_id'] as String;
+        final mRole = m['role'] as String? ?? 'mate';
+        final mStatus = m['status'] as String? ?? 'pending';
+        final profilesMap = m['profiles'] as Map<String, dynamic>?;
+        final username = profilesMap?['username'] as String? ?? 'mate';
+
+        if (mUserId == hostId) {
+          hostUsername = username;
+        }
+
+        final isMe = currentUserId != null && mUserId == currentUserId;
+        if (isMe) {
+          myStatus = mStatus;
+          myRole = mRole;
+        }
+
+        mates.add(PlanMate(
+          userId: mUserId,
+          username: username,
+          role: mRole,
+          status: mStatus,
+          isMe: isMe,
+        ));
+      }
+
+      return PopPassData(
+        planId: planRow['id'] as String,
+        movieId: movie?['id'] as int? ?? 0,
+        movieTitle: movie?['title'] as String? ?? 'Movie',
+        posterPath: movie?['poster_path'] as String?,
+        releaseDate: movie?['release_date'] as String?,
+        startAt: DateTime.parse(planRow['start_at'] as String).toUtc(),
+        location: planRow['location'] as String?,
+        note: planRow['note'] as String?,
+        planType: planRow['type'] as String? ?? 'group',
+        hostId: hostId,
+        hostUsername: hostUsername,
+        myStatus: myStatus,
+        myRole: myRole,
+        mates: mates,
+      );
+    } catch (e) {
+      debugPrint('TicketRepository.fetchPopPassDetails error: $e');
+      return null;
+    }
   }
 
   // ─── Mutations (RPC only) ─────────────────────────────────────────────────

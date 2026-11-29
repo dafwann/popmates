@@ -36,7 +36,7 @@
 | FR-26 | Accept/Decline → respond_invite RPC | ✅ Done (Fase 6B) | `data/supabase/ticket_repository.dart`, `ui/screens/ticket_box` |
 | FR-27 | pg_cron expire Pending otomatis tiap menit | ✅ Done (Fase 1: SQL cron) | `supabase/migrations/006_cron.sql` |
 | FR-28 | State selain Pending = tampil saja di Ticket Box | ✅ Done (Fase 6B) | `ui/widgets/ticket_card_widget.dart`, `ui/screens/ticket_box` |
-| FR-29 | Pop Pass: badge state, tiket, daftar mates, Accept/Decline bila Pending | 🔄 Partial (Fase 1: view ticket_cards) | `supabase/migrations/004_views.sql` |
+| FR-29 | Pop Pass: badge state, tiket, daftar mates, Accept/Decline bila Pending | ✅ Done (Fase 6C) | `lib/ui/screens/pop_pass/pop_pass_screen.dart`, `core/ticket_rules.dart`, `data/models/pop_pass_data.dart` |
 | FR-30 | Write Review: bintang 1–10 wajib, teks opsional | 🔄 Partial (Fase 1: SQL constraint) | `supabase/migrations/001_tables.sql` |
 | FR-31 | Peserta review dari plan otomatis (Solo / Group) | 🔄 Partial (Fase 1: SQL policy) | `supabase/migrations/003_rls.sql` |
 | FR-32 | Review final, tidak bisa edit/hapus | ✅ Done (Fase 1: no UPDATE/DELETE) | `supabase/migrations/003_rls.sql` |
@@ -45,7 +45,7 @@
 | FR-35 | Profile: username, email, Watched, Reviews, Top 4, Reset, Log out | ⬜ TODO | `ui/screens/profile` |
 | FR-36 | Badge tab Tickets = jumlah Pending, Realtime | ✅ Done (Fase 6B) | `providers/ticket_provider.dart`, `ui/widgets/main_shell.dart` |
 | FR-37 | State hanya berubah saat tombol ditekan (kecuali FR-27) | ✅ Done (Fase 1: RLS + RPC) | `supabase/migrations/003_rls.sql`, `005_functions.sql` |
-| FR-38 | State Finished/Canceled/Declined final | ✅ Done (Fase 1: RLS + RPC) | `supabase/migrations/005_functions.sql` |
+| FR-38 | State Finished/Canceled/Declined final | ✅ Done (Fase 6C) | `lib/ui/screens/pop_pass/pop_pass_screen.dart`, `supabase/migrations/005_functions.sql` |
 | FR-39 | Verifikasi email setelah Register | ⬜ TODO | `data/supabase/auth_repository.dart` |
 | FR-40 | Reset password OTP 2 langkah dari Login dan Profile | ⬜ TODO | `ui/screens/reset_password` |
 
@@ -59,12 +59,12 @@
 | NFR-02 | Performa ≤3 detik, skeleton | 🔄 Partial | Skeleton widget ada; implementasi per-layar di fase berikutnya |
 | NFR-03 | RLS + keamanan | ⬜ TODO | SQL migrations belum ditulis |
 | NFR-04 | Realtime Ticket Box + badge | ✅ Done (Fase 6B) | `providers/ticket_provider.dart`, `ui/widgets/main_shell.dart` |
-| NFR-05 | Satu TicketCard, satu MovieSearchPicker | 🔄 Partial (Fase 3: MovieSearchPicker done) | `ui/widgets/movie_search_picker.dart` |
+| NFR-05 | Satu TicketCard, satu MovieSearchPicker | ✅ Done (Fase 6A/6B) | `ui/widgets/ticket_card_widget.dart`, `ui/widgets/movie_search_picker.dart` |
 | NFR-06 | Error + retry semua daftar | 🔄 Partial | `ErrorRetry` widget terpasang di Now Popping, Search, Details |
 | NFR-07 | Privasi: review Solo hanya penulis | ✅ Done (Fase 1: RLS) | `supabase/migrations/003_rls.sql` |
 | NFR-08 | Layer UI/provider/repository | 🔄 Partial | TMDB repo, Discover/Search/Details provider & UI siap |
 | NFR-09 | Data TMDB minimal (upsert) | ✅ Done (Fase 4) | `data/supabase/movie_store_repository.dart` |
-| NFR-10 | Unit + widget test | 🔄 Partial | 86 unit & widget tests lulus |
+| NFR-10 | Unit + widget test | 🔄 Partial | 117 unit & widget tests lulus |
 | NFR-11 | APK build | ⬜ TODO | `flutter build apk --release` di fase akhir |
 | NFR-12 | Token via --dart-define, tidak di-commit | ✅ Done (Fase 0) | `config.dart`, `.gitignore`, `launch.json` |
 | NFR-13 | Supabase operasional | ⬜ TODO | Manual setup sebelum presentasi |

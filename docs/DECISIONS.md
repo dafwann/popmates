@@ -197,6 +197,19 @@
 
 **Alasan:** Memastikan badge jumlah undangan tertunda tampil secara konsisten di seluruh 5 tab navigasi utama tanpa duplikasi pemanggilan database.
 
+---
+
+## KEPUTUSAN-024 | Fase 6C | Implementasi Pop Pass (Screen 10) & Format Kode Tiket
+
+**Keputusan:** 
+1. Format kode tiket (FR-29, UC18) dihitung secara murni di klien menggunakan fungsi `generateTicketCode(planId, hostUsername)` dengan struktur `POP-<4_HEX_PLAN_ID>-<HOST_USERNAME_UPPERCASE>`, contoh `POP-0421-ALEX`.
+2. Halaman Pop Pass menampilkan tiket terperinci dengan area poster & status badge, garis perforasi berlekuk (notch cutout), tag ADMIT · MATES (untuk Group) atau ADMIT · ONE (untuk Personal), detail tayang & lokasi, daftar Mates (avatar & status), grafik barcode (berwarna `#B8B1AB` jika Canceled/Declined atau `#292525` untuk status aktif/finished), serta kode tiket unik.
+3. Bagian bawah tiket menyediakan aksi kontekstual: tombol Accept & Decline pada status Pending (dengan handling loading dan error jam tayang lewat); catatan "Cancel dan Finish dilakukan di Pop Schedule" pada status Accepted; dan catatan "Status ini final dan tidak dapat diubah" pada status final (Declined, Canceled, Finished).
+4. Navigasi menuju Pop Pass diarahkan dari tap kartu tiket di Ticket Box maupun Pop Schedule ke rute `/tickets/:planId`.
+
+**Alasan:** Memenuhi FR-29, FR-38, dan frame 10a-10i secara presisi sesuai spesifikasi SRS dan Figma.
+
+
 
 
 
