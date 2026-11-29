@@ -26,6 +26,7 @@ migrate_working_dir/
 # ── Popmates secrets (never commit) ─────────────────────────────────────────
 .env
 .env.*
+!.env.example
 secrets.dart
 dart_defines.json
 dart-defines.json

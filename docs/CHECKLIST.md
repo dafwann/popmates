@@ -8,11 +8,11 @@
 
 | ID | Deskripsi singkat | Status | File utama |
 |----|-------------------|--------|------------|
-| FR-01 | Register: Username/Email/Password, validasi, hint aturan | ✅ Done (Fase 0: validator) | `core/validators.dart` |
-| FR-02 | Username unik, trigger buat profil, gagal bersih | 🔄 Partial (Fase 1: SQL trigger) | `supabase/migrations/002_trigger.sql` |
-| FR-03 | Login email+password, loading, error | ⬜ TODO | `data/supabase/auth_repository.dart` |
-| FR-04 | Sesi dipertahankan, redirect ke Now Popping | ✅ Done (Fase 0: router redirect) | `core/router.dart` |
-| FR-05 | Log out dari Profile → Login | ✅ Done (Fase 7) | `ui/screens/profile/profile_screen.dart`, `providers/profile_provider.dart` |
+| FR-01 | Login dengan Google (satu tombol native Google Sign-In + `signInWithIdToken`) | ✅ Done (Revisi Fase 2 - v2.1) | `ui/screens/login/login_screen.dart`, `data/supabase/auth_repository.dart` |
+| FR-02 | Pilih username (3–15 `[a-z0-9]`, lowercase, debounce `is_username_available`) | ✅ Done (Revisi Fase 2 - v2.1) | `ui/screens/pilih_username/pilih_username_screen.dart`, `core/validators.dart` |
+| FR-03 | Username unik, dibuat via RPC `create_profile` (tanpa policy INSERT klien) | ✅ Done (Revisi Fase 2 - v2.1) | `supabase/migrations/002_profile_rpc.sql`, `providers/auth_provider.dart` |
+| FR-04 | Sesi dipertahankan; redirect Splash / Login / Pilih username / Now Popping | ✅ Done (Revisi Fase 2 - v2.1) | `core/router.dart`, `providers/auth_provider.dart`, `app.dart` |
+| FR-05 | Log out dari Profile (`supabase.auth.signOut` + `GoogleSignIn.signOut` + reset state) | ✅ Done (Revisi Fase 2 - v2.1) | `ui/screens/profile/profile_screen.dart`, `data/supabase/auth_repository.dart` |
 | FR-06 | Trending minggu ini, See all, infinite scroll, skeleton, retry | ✅ Done (Fase 3) | `data/tmdb/tmdb_repository.dart`, `ui/screens/now_popping` |
 | FR-07 | Search + filter All/Sci-Fi/Animation/Comedy, min 10 hasil | ✅ Done (Fase 3) | `data/tmdb/search_filter_helper.dart`, `ui/widgets/movie_search_picker.dart` |
 | FR-08 | Pick a vibe chip → discover genre | ✅ Done (Fase 3) | `data/tmdb/genre_mapping.dart`, `ui/screens/now_popping` |
@@ -46,8 +46,8 @@
 | FR-36 | Badge tab Tickets = jumlah Pending, Realtime | ✅ Done (Fase 6B) | `providers/ticket_provider.dart`, `ui/widgets/main_shell.dart` |
 | FR-37 | State hanya berubah saat tombol ditekan (kecuali FR-27) | ✅ Done (Fase 1: RLS + RPC) | `supabase/migrations/003_rls.sql`, `005_functions.sql` |
 | FR-38 | State Finished/Canceled/Declined final | ✅ Done (Fase 6C) | `lib/ui/screens/pop_pass/pop_pass_screen.dart`, `supabase/migrations/005_functions.sql` |
-| FR-39 | Verifikasi email setelah Register | ⬜ TODO | `data/supabase/auth_repository.dart` |
-| FR-40 | Reset password OTP 2 langkah dari Login dan Profile | ⬜ TODO | `ui/screens/reset_password` |
+| FR-39 | Saran username awal dari email (`suggestUsername` + sufiks angka acak bila dipakai) | ✅ Done (Revisi Fase 2 - v2.1) | `core/validators.dart`, `providers/auth_provider.dart` |
+| FR-40 | Penanganan error Google Sign-In (dibatalkan, jaringan, ditolak); tanpa Reset password | ✅ Done (Revisi Fase 2 - v2.1) | `data/supabase/auth_repository.dart`, `ui/screens/login/login_screen.dart` |
 
 ---
 
@@ -66,6 +66,6 @@
 | NFR-09 | Data TMDB minimal (upsert) | ✅ Done (Fase 4) | `data/supabase/movie_store_repository.dart` |
 | NFR-10 | Unit + widget test | ✅ Done (Fase 7) | 132 unit & widget tests lulus |
 | NFR-11 | APK build | ⬜ TODO | `flutter build apk --release` di fase akhir |
-| NFR-12 | Token via --dart-define, tidak di-commit | ✅ Done (Fase 0) | `config.dart`, `.gitignore`, `launch.json` |
+| NFR-12 | Token + `GOOGLE_WEB_CLIENT_ID` via `--dart-define`, tanpa `SKIP_AUTH` | ✅ Done (Revisi Fase 2 - v2.1) | `config.dart`, `.env.example`, `.vscode/launch.json` |
 | NFR-13 | Supabase operasional | ⬜ TODO | Manual setup sebelum presentasi |
-| NFR-14 | Email via Supabase Auth | ⬜ TODO | Manual setup dashboard |
+| NFR-14 | Autentikasi Google (Google Cloud + provider Google Supabase, tanpa SMTP) | 🔄 Partial (Kode & docs siap; verifikasi konsol manual) | `README.md`, `supabase/README.md` |

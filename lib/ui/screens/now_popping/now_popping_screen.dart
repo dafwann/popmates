@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../core/config.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/tmdb/genre_mapping.dart';
+import '../../../providers/auth_provider.dart';
 import '../../../providers/discover_provider.dart';
 import '../../widgets/error_retry.dart';
 import '../../widgets/movie_card.dart';
@@ -30,20 +29,16 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
     });
   }
 
-  String _getUsername() {
-    if (AppConfig.isAuthBypassed) return 'daffa';
-    try {
-      final user = Supabase.instance.client.auth.currentUser;
-      final username = user?.userMetadata?['username'] as String?;
-      if (username != null && username.isNotEmpty) return username;
-    } catch (_) {}
+  String _getUsername(BuildContext context) {
+    final username = context.watch<AuthProvider?>()?.currentUsername;
+    if (username != null && username.isNotEmpty) return username;
     return 'Mates';
   }
 
   @override
   Widget build(BuildContext context) {
     final discover = context.watch<DiscoverProvider>();
-    final username = _getUsername();
+    final username = _getUsername(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,

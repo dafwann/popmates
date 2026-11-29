@@ -330,6 +330,27 @@ class CreatePlanProvider extends ChangeNotifier {
     );
   }
 
+  /// Clears user-specific state and form on logout.
+  void reset() {
+    _debounceTimer?.cancel();
+    _currentUserId = null;
+    _currentUsername = null;
+    _movie = null;
+    _planType = 'group';
+    _selectedDate = null;
+    _selectedTime = null;
+    _location = 'Cineplex Central';
+    _note = '';
+    _taggedMates.clear();
+    _mateQuery = '';
+    _searchResult = null;
+    _isSearchingMate = false;
+    _mateError = null;
+    _isSaving = false;
+    _saveError = null;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _debounceTimer?.cancel();

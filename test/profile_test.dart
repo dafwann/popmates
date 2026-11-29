@@ -125,8 +125,8 @@ void main() {
       expect(find.text('Username'), findsOneWidget);
       expect(find.text('Email'), findsOneWidget);
 
-      // Action buttons
-      expect(find.text('Reset password'), findsOneWidget);
+      // Action buttons (Reset password removed in SRS v2.1)
+      expect(find.text('Reset password'), findsNothing);
       expect(find.text('Log out'), findsOneWidget);
 
       // TMDB Attribution note

@@ -9,7 +9,7 @@ Aplikasi Mobile Perencana Jadwal Menonton Film Bersama Teman
 | Mata Kuliah | Pemrograman Mobile |
 | Nama Aplikasi | Popmates (Flutter dan Dart) |
 | Teknologi | Flutter, Dart, Provider, Supabase (Auth, PostgreSQL, Realtime, pg_cron), TMDB API |
-| Versi Dokumen | 2.0 (menggantikan versi 1.0; backend Firebase diganti Supabase) |
+| Versi Dokumen | 2.1 (merevisi versi 2.0: autentikasi diganti Google Sign-In; backend tetap Supabase) |
 | Tanggal | 29 November 2026 |
 | Acuan Desain | Popmates UI/UX Figma dan prototipe popmates-v3 (acuan tampilan; penyesuaian di Tabel 5) serta dokumen GAMBARAN_POPMATES |
 
@@ -39,7 +39,7 @@ Lampiran B. Keputusan dan Hal yang Perlu Diverifikasi
 
 Dokumen ini menjabarkan kebutuhan perangkat lunak aplikasi mobile Popmates secara lengkap: fungsi setiap halaman, perilaku setiap tombol beserta state-nya, aturan bisnis, serta model sistem berupa use case, flowchart, DFD, dan ERD. Dokumen menjadi acuan bersama anggota kelompok dalam perancangan, implementasi, dan pengujian.
 
-Versi 2.0 menggantikan versi 1.0. Perubahan terbesarnya adalah penggantian backend dari Firebase (Authentication dan Cloud Firestore) menjadi Supabase (Auth, PostgreSQL, Realtime, pg_cron), serta penyesuaian fitur hasil diskusi kelompok. Ringkasan perubahan ada di bagian 1.6.
+Versi 2.1 merevisi versi 2.0. Perubahan versi 2.1 hanya pada autentikasi: Register, Login email-password, verifikasi email, dan Reset password diganti Login dengan akun Google (Google Sign-In native Android) ditambah satu layar Pilih username saat pertama masuk. Semua fitur lain (film, Bucket, Top 4, Plan, Ticket Box, Review) tidak berubah. Versi 2.0 menggantikan versi 1.0 dengan perubahan terbesar penggantian backend Firebase menjadi Supabase. Ringkasan perubahan ada di bagian 1.6.
 
 ## 1.2 Lingkup Produk
 
@@ -51,7 +51,7 @@ Popmates membantu pengguna menemukan film, merencanakan jadwal menonton (sendiri
 
 | **Istilah** | **Arti** |
 | --- | --- |
-| Pop Access | Fitur autentikasi: Register, Login, Reset password, Log out |
+| Pop Access | Fitur autentikasi: Login dengan Google, Pilih username (pertama kali), Log out |
 | Now Popping | Beranda berisi film populer minggu ini, pencarian, Pick a vibe, dan Can't decide |
 | Popcorn Bucket | Halaman berisi tab Bucket (Want to watch), Journal, dan Top 4 |
 | Pop Schedule | Kalender dan daftar jadwal yang sudah pasti (Accepted) serta Finished yang belum di-review |
@@ -68,6 +68,8 @@ Popmates membantu pengguna menemukan film, merencanakan jadwal menonton (sendiri
 | RPC | Pemanggilan fungsi database dari aplikasi (rpc() di supabase_flutter); dijalankan sebagai satu transaksi |
 | TMDB | The Movie Database, sumber data film dan rating umum |
 | SRS, FR, NFR, UC | Software Requirements Specification, Functional Requirement, Non-Functional Requirement, Use Case |
+| Google Sign-In | Login memakai akun Google lewat pemilih akun bawaan Android; Google memberi ID token yang ditukar Supabase menjadi sesi (signInWithIdToken), tanpa browser dan tanpa deep link |
+| Web client ID | Client ID OAuth jenis Web dari Google Cloud; dipakai sebagai serverClientId di aplikasi dan didaftarkan di Supabase (bukan rahasia). Client secret hanya di Supabase |
 
 ## 1.4 Referensi
 
@@ -83,7 +85,22 @@ Popmates membantu pengguna menemukan film, merencanakan jadwal menonton (sendiri
 
 Bab 2 memberi gambaran umum, Bab 3 antarmuka, Bab 4 kebutuhan fungsional, Bab 5 aturan bisnis dan state, Bab 6 kebutuhan non-fungsional, dan Bab 7 seluruh diagram pemodelan serta rancangan database. Lampiran A memuat draf SQL inti dan Lampiran B memuat keputusan serta hal yang masih harus diverifikasi.
 
-## 1.6 Ringkasan Perubahan dari Versi 1.0
+## 1.6 Ringkasan Perubahan dari Versi 1.0 dan 2.0
+
+**Tabel 2a. Perubahan versi 2.1 (autentikasi Google)**
+
+| **Aspek** | **Versi 2.0** | **Versi 2.1 (final)** |
+| --- | --- | --- |
+| Cara masuk | Register dan Login email + password | Satu tombol "Lanjut dengan Google"; Register = Login |
+| Username | Diisi saat Register | Dipilih sekali di layar 02 Pilih username setelah login Google pertama; diberi saran otomatis dari email |
+| Verifikasi email | Email verifikasi Supabase Auth | Ditangani Google; tidak ada email dari aplikasi |
+| Reset password | OTP 6 digit dari Login dan Profile | Dihapus (tidak ada password Popmates) |
+| Pembuatan profil | Trigger handle_new_user | RPC create_profile (security definer); trigger dihapus |
+| SMTP | Batas kirim email diuji, SMTP sendiri bila perlu | Tidak diperlukan |
+| Konfigurasi | URL dan anon key Supabase | Ditambah GOOGLE_WEB_CLIENT_ID (dart-define); provider Google di Supabase; client ID Android per SHA-1 developer di Google Cloud |
+
+Alasan keputusan: menghindari ketergantungan SMTP dan batas kirim email, memakai verifikasi identitas Google, serta menyederhanakan alur. Username tetap diperlukan karena teman men-tag lewat username (exact match), sedangkan Google hanya menyediakan email dan nama.
+
 
 **Tabel 2. Perubahan utama versi 2.0**
 
@@ -91,10 +108,10 @@ Bab 2 memberi gambaran umum, Bab 3 antarmuka, Bab 4 kebutuhan fungsional, Bab 5 
 | --- | --- | --- |
 | Backend | Firebase Authentication + Cloud Firestore | Supabase: Auth + PostgreSQL + Realtime + pg_cron |
 | Hosting | Tidak dibahas | Frontend langsung di APK/AAB; backend sudah di-host Supabase; tidak ada server sendiri |
-| Login | Username + Password (username dipetakan ke email internal) | Email + Password |
-| Register | Display name, Username, Password | Username, Email, Password; verifikasi email lewat Supabase Auth |
+| Login | Username + Password (username dipetakan ke email internal) | Google Sign-In (v2.1; sebelumnya Email + Password pada v2.0) |
+| Register | Display name, Username, Password | Tidak ada layar Register; pengguna baru memilih username di layar 02 Pilih username (v2.1) |
 | Identitas | Display name dan @username | Hanya username (tampil di app); email tampil di Profile |
-| Reset password | Tidak ada | Dari Login (Lupa password) dan Profile; kode OTP 6 digit dikirim ke email lewat Supabase Auth, tanpa deep link |
+| Reset password | Tidak ada | Tidak ada (v2.1: tidak ada password Popmates) |
 | Data film di database | Snapshot di tiap dokumen | Satu tabel movies (id, title, poster_path, release_date); tabel lain menyimpan movie_id |
 | Daftar film | Film populer (tidak spesifik) | trending/movie/week tanpa toggle; chip memakai discover |
 | Search | Cari dengan filter All, Sci-Fi, Animation, Comedy | search/movie + saring genre di klien (minimal 10 hasil, maks 3 halaman); satu MovieSearchPicker dipakai ulang |
@@ -104,10 +121,10 @@ Bab 2 memberi gambaran umum, Bab 3 antarmuka, Bab 4 kebutuhan fungsional, Bab 5 
 | Finish dan Bucket | Dua penulisan terpisah | Satu fungsi database finish_plan (cek jam server, ubah status, hapus dari Bucket) dalam satu transaksi |
 | Pending kedaluwarsa (FR-27) | Ditulis saat Ticket Box dibuka | Otomatis oleh pg_cron tiap menit; Accept ditolak server bila jam mulai lewat |
 | Cancel dan Finish plan lewat | Tidak dijelaskan | Boleh, tanpa penanda |
-| Profile | Nama, @username, bio, Watched, Reviews, Mates, Top 4 | Username, email, Watched, Reviews, Top 4, detail akun, reset password; Mates, nama, dan bio dihapus |
+| Profile | Nama, @username, bio, Watched, Reviews, Mates, Top 4 | Username, email, Watched, Reviews, Top 4, detail akun; Mates, nama, bio, dan reset password dihapus |
 | Review mandiri | Beberapa review per film | Satu review mandiri per user per film |
 | Platform | Android dan iOS | Android (APK/AAB lewat GitHub Release) |
-| NFR baru | - | Testing (unit dan widget), deployment, token TMDB lewat --dart-define, operasional Supabase, pengiriman email |
+| NFR baru | - | Testing (unit dan widget), deployment, token TMDB lewat --dart-define, operasional Supabase, autentikasi Google (Google Cloud, web client ID, SHA-1) |
 
 # 2. Deskripsi Umum
 
@@ -123,13 +140,13 @@ Popmates adalah aplikasi mobile mandiri (Flutter, dirilis untuk Android) dengan 
 
 | **Fitur (nama di UI)** | **Fungsi** | **Layar** |
 | --- | --- | --- |
-| Pop Access | Register, Login, Reset password, Log out dengan email dan username unik | 01 Login, 02 Register, 14 Profile |
+| Pop Access | Login dengan Google, Pilih username (pertama kali), Log out | 01 Login, 02 Pilih username, 14 Profile |
 | Now Popping | Film populer minggu ini, pencarian, filter genre, Pick a vibe, Can't decide | 03 Now Popping, 04 Search, 05 Movie Details |
 | Popcorn Bucket | Want to watch, Top 4 (4 kartu film pilihan user), Journal (riwayat Finished) | 06 Popcorn Bucket |
 | Pop Schedule | Kalender dan list plan Accepted, tombol Cancel dan Finish, Review untuk Finished | 07 Pop Schedule, 08 Create Plan |
 | Ticket Box | Surat masuk: semua kartu plan per state; Accept/Decline untuk undangan | 09 Ticket Box, 10 Pop Pass |
 | Mates Review | Menulis dan melihat ulasan dengan rating bintang 1 sampai 10 | 11 Write Review, 12 Mates Review |
-| Profile | Username, email, statistik, Top 4, reset password, Log out | 14 Profile |
+| Profile | Username, email, statistik, Top 4, Log out | 14 Profile |
 
 ## 2.3 Karakteristik Pengguna
 
@@ -161,9 +178,9 @@ Popmates adalah aplikasi mobile mandiri (Flutter, dirilis untuk Android) dengan 
 
 - Perangkat Android terhubung internet saat memuat film dan menyimpan data.
 
-- Login memakai email asli. Supabase Auth mengirim email verifikasi saat Register (tautan dibuka di browser, lalu pengguna kembali ke aplikasi dan login) dan kode OTP untuk reset password (template email Reset Password diubah agar memuat kode). Pengiriman email bawaan Supabase terbatas jumlahnya; bila tidak memadai, dipasang SMTP sendiri di pengaturan Auth (Lampiran B).
+- Login memakai akun Google yang ada di perangkat (Google Play Services wajib; emulator harus memakai image Google Play). Verifikasi email ditangani Google, sehingga aplikasi tidak mengirim email apa pun. Aplikasi mendaftarkan web client ID di dart-define dan client ID Android (package name + SHA-1 tiap developer) di Google Cloud. Status OAuth consent screen harus In production agar pengguna di luar daftar test user dapat login (Lampiran B).
 
-- Username disimpan huruf kecil dan dijamin unik oleh constraint UNIQUE di tabel profiles. Email tidak disimpan di tabel profiles (hanya di auth.users) agar tidak dapat dibaca user lain.
+- Username disimpan huruf kecil dan dijamin unik oleh constraint UNIQUE di tabel profiles. Baris profiles dibuat oleh RPC create_profile setelah pengguna memilih username (tanpa trigger). Email tidak disimpan di tabel profiles (hanya di auth.users) agar tidak dapat dibaca user lain.
 
 - Anon key Supabase berada di aplikasi dan memang dirancang demikian; keamanan data sepenuhnya bergantung pada RLS yang aktif di semua tabel. Service_role key tidak boleh masuk aplikasi maupun repository.
 
@@ -189,26 +206,26 @@ Popmates adalah aplikasi mobile mandiri (Flutter, dirilis untuk Android) dengan 
 
 Desain mengikuti Figma: frame mobile 390 x 844, font Bricolage Grotesque, tombol dan field berbentuk pill, kartu radius 18 sampai 24. Warna: Red #C9182B, Bright red #E52B38, Cream #FFF0D8, Butter #FFD36A, Background #FFF9F3, Ink #292525, Muted #817B78, Line #E9E2DC, Green #3B7D62. Navigasi bawah 5 tab: Popping, Bucket, Schedule, Tickets, Profile (tab aktif merah). Rating di seluruh aplikasi tampil sebagai bintang; rating TMDB berbentuk ikon bintang dan angka skala 10 (mis. ★ 7.8).
 
-**Tabel 5. Penyesuaian Figma dan prototipe terhadap keputusan versi 2.0**
+**Tabel 5. Penyesuaian Figma dan prototipe terhadap keputusan versi 2.0 dan 2.1**
 
 | **Layar** | **Di Figma/prototipe sekarang** | **Harus diubah menjadi** |
 | --- | --- | --- |
-| 01 Login | Field Username; teks "Demo: demo / demo" | Field Email dan Password; hapus teks demo; tautan Register dan tautan Lupa password |
-| 02 Register | Display name, Username, Password | Username, Email, Password; hint aturan username; setelah sukses tampil info cek email |
+| 01 Login | Field Username; teks "Demo: demo / demo" | Logo dan judul Popmates, satu tombol "Lanjut dengan Google"; hapus field, teks demo, tautan Register dan Lupa password. State: default, loading, error (dibatalkan, jaringan, akun ditolak) |
+| 02 Register | Display name, Username, Password | Ganti menjadi 02 Pilih username (layar baru, belum ada di Figma): satu field username bergaya field Register lama, hint aturan, saran otomatis dari email, status ketersediaan, tombol Simpan disabled sampai valid |
 | 03 Now Popping | Sapaan memakai nama; ikon lonceng | Sapaan memakai username; lonceng dihapus (Notifications di luar lingkup); judul "Now Popping" = trending minggu ini |
 | 11 Write Review | Bintang "4 / 5"; bagian TAG MATES | Bintang 1 sampai 10 ("7 / 10"); bagian TAG MATES dihapus (peserta ditentukan otomatis, FR-31) |
 | 12 Mates Review | Average dari bintang 5 | Average from N mates skala 10 |
-| 14 Profile | Nama, @demo, bio, statistik Watched, Reviews, Mates; tombol Notifications | Username, email, statistik Watched dan Reviews saja; bagian Detail akun dan tombol Reset password; hapus Mates, nama, bio, dan Notifications |
+| 14 Profile | Nama, @demo, bio, statistik Watched, Reviews, Mates; tombol Notifications | Username, email, statistik Watched dan Reviews saja; bagian Detail akun dan Log out; hapus Mates, nama, bio, Notifications, dan tombol Reset password |
 | Kartu film | Menampilkan tahun, genre, dan rating | Hapus teks genre dari kartu; tampilkan tahun dan rating ★ skala 10 (0.0 tetap tampil). Genre hanya di Movie Details |
-| Reset password | Tidak ada layar | Alur 2 langkah sederhana (dialog atau halaman kecil): masukkan email (dari Login) lalu kode OTP dan password baru; dari Profile email terisi otomatis |
+| Reset password | Tidak ada layar | Frame Reset password dan tautan terkait dihapus (tidak ada password Popmates) |
 | Semua daftar | Data contoh statis | Data dari TMDB dan Supabase; skeleton saat loading; pesan error dan Retry |
 
 **Tabel 6. Daftar layar aktif dan keterkaitan kebutuhan**
 
 | **Layar** | **Elemen utama** | **Fungsi** | **FR** |
 | --- | --- | --- | --- |
-| 01 Login | Email, Password, Login, tautan Register, tautan Lupa password | Masuk ke aplikasi, reset password | FR-03, 04, 39, 40 |
-| 02 Register | Username, Email, Password, Register | Membuat akun | FR-01, 02, 39 |
+| 01 Login | Logo, tombol Lanjut dengan Google | Masuk dengan akun Google | FR-01, 04, 40 |
+| 02 Pilih username | Field username, hint, status ketersediaan, Simpan | Membuat profil pengguna baru | FR-02, 03, 39 |
 | 03 Now Popping | Find a movie..., Plan movie night, Now Popping, Pick a vibe, Can't decide | Beranda penemuan film | FR-06 s.d. 10 |
 | 04 Search | Kolom cari, filter All, Sci-Fi, Animation, Comedy | Mencari film | FR-07 |
 | 05 Movie Details | Info film, sutradara, aktor, Plan to watch, Review / See review | Detail film | FR-11 s.d. 13 |
@@ -219,7 +236,7 @@ Desain mengikuti Figma: frame mobile 390 x 844, font Bricolage Grotesque, tombol
 | 10 Pop Pass | Badge state, tiket, daftar mates, Accept/Decline (Pending) | Detail tiket | FR-29 |
 | 11 Write Review | Bintang 1 sampai 10, ulasan, Post review | Menulis review | FR-30 s.d. 32 |
 | 12 Mates Review | Info film, Average from N mates, kartu review | Hasil review | FR-33, 34 |
-| 14 Profile | Username, email, statistik, Top 4 Edit, Reset password, Log out | Profil user | FR-05, 35, 40 |
+| 14 Profile | Username, email, statistik, Top 4 Edit, Log out | Profil user | FR-05, 35 |
 
 ## 3.2 Antarmuka Perangkat Lunak
 
@@ -228,7 +245,7 @@ Desain mengikuti Figma: frame mobile 390 x 844, font Bricolage Grotesque, tombol
 | **Layanan** | **Penggunaan** |
 | --- | --- |
 | TMDB API | trending/movie/week (Now Popping); search/movie (Search, MovieSearchPicker); discover/movie dengan with_genres dan sort_by=popularity.desc (Pick a vibe), serta page acak 1 sampai 20 dan vote_count.gte=200 (Can't decide); movie/{id} dengan append_to_response=credits (Movie Details) |
-| Supabase Auth | Register (dengan verifikasi email), Login email dan password, Reset password, Log out, sesi pengguna |
+| Supabase Auth | Login Google lewat signInWithIdToken (provider Google), Log out, sesi pengguna. Pemilih akun lewat paket google_sign_in |
 | Supabase Database (PostgreSQL) | Tabel profiles, movies, bucket_items, top4_items, plans, plan_members, reviews; view; fungsi (RPC); trigger pembuat profil; aturan akses RLS |
 | Supabase Realtime | Pembaruan Ticket Box dan badge undangan (FR-36) lewat stream pada plan_members milik user |
 | pg_cron (ekstensi Supabase) | Job tiap menit yang mengubah undangan Pending yang jam mulainya sudah lewat menjadi Declined (FR-27) |
@@ -239,19 +256,19 @@ Semua komunikasi memakai HTTPS. Atribusi TMDB ditampilkan sesuai ketentuan pengg
 
 # 4. Kebutuhan Fungsional
 
-Kebutuhan bernomor FR-39 dan FR-40 adalah tambahan versi 2.0; nomor lain dipertahankan dari versi 1.0 agar rujukan tetap konsisten.
+Kebutuhan bernomor FR-39 dan FR-40 adalah tambahan versi 2.0 dan didefinisikan ulang di versi 2.1; nomor lain dipertahankan dari versi 1.0 agar rujukan tetap konsisten.
 
 ## 4.1 Pop Access
 
 | **ID** | **Kebutuhan** | **Prioritas** |
 | --- | --- | --- |
-| FR-01 | Sistem menyediakan Register dengan Username, Email, dan Password. Aturan username: 3 sampai 15 karakter, satu kata, hanya huruf dan angka (tanpa spasi dan simbol, termasuk garis bawah); input diubah otomatis ke huruf kecil. Password minimal 6 karakter. Tombol Register disabled selama ada field kosong atau format tidak valid; hint aturan tampil di bawah field. | Wajib |
-| FR-02 | Username harus unik (constraint UNIQUE di database) dan email harus unik (Supabase Auth). Bila salah satunya sudah dipakai, Register ditolak dengan pesan error dan tidak ada akun yang tertinggal setengah jadi. Baris profil dibuat otomatis oleh trigger saat akun terbentuk. | Wajib |
-| FR-03 | Sistem menyediakan Login dengan Email dan Password melalui Supabase Auth. Tombol Login disabled bila field kosong, menampilkan loading, dan menampilkan pesan error bila gagal atau bila email belum diverifikasi. | Wajib |
-| FR-04 | Sesi login dipertahankan; pengguna yang sudah login langsung masuk ke 03 Now Popping. | Wajib |
-| FR-05 | Log out dari 14 Profile mengakhiri sesi dan kembali ke 01 Login. | Wajib |
-| FR-39 | Verifikasi email: pengaturan Confirm email Supabase Auth diaktifkan. Setelah Register berhasil, aplikasi menampilkan info agar pengguna memeriksa email; akun baru baru dapat login setelah email diverifikasi. | Wajib |
-| FR-40 | Reset password dengan verifikasi email lewat Supabase Auth, tanpa deep link: (a) 01 Login menyediakan tautan Lupa password; pengguna mengisi email. (b) 14 Profile menyediakan tombol Reset password; email akun terisi otomatis. Sistem mengirim kode OTP 6 digit ke email; pengguna memasukkan kode dan password baru (minimal 6 karakter) di aplikasi. Kode salah atau kedaluwarsa menampilkan pesan error. | Wajib |
+| FR-01 | Sistem menyediakan Login dengan Google (satu tombol "Lanjut dengan Google" di 01 Login) memakai google_sign_in dan Supabase Auth signInWithIdToken. Login dan Register adalah satu alur. Tombol menampilkan loading selama proses dan dinonaktifkan agar tidak ditekan ganda. | Wajib |
+| FR-02 | Setelah login berhasil, sistem membaca baris profiles untuk auth.uid(). Bila belum ada, pengguna diarahkan ke 02 Pilih username. Aturan username: 3 sampai 15 karakter, satu kata, hanya huruf dan angka (tanpa spasi dan simbol, termasuk garis bawah); input diubah otomatis ke huruf kecil. Tombol Simpan disabled sampai format valid dan username tersedia (dicek lewat is_username_available dengan debounce); hint aturan tampil di bawah field. | Wajib |
+| FR-03 | Username harus unik (constraint UNIQUE). Profil dibuat lewat RPC create_profile, yang memvalidasi format dan membaca auth.uid() dari sesi (aplikasi tidak mengirim id). Error "username taken" dan "invalid username" ditampilkan sebagai pesan ramah. Tidak ada policy INSERT langsung pada profiles. | Wajib |
+| FR-04 | Sesi login dipertahankan oleh supabase_flutter. Router mengarahkan berdasarkan sesi dan keberadaan profil: belum login ke 01 Login; login tanpa profil ke 02 Pilih username; lengkap ke 03 Now Popping. | Wajib |
+| FR-05 | Log out dari 14 Profile memanggil signOut Supabase dan GoogleSignIn.signOut, lalu kembali ke 01 Login. | Wajib |
+| FR-39 | Layar 02 Pilih username mengisi field awal dengan saran dari bagian depan email (huruf kecil, hanya huruf dan angka; ditambah "pop" bila kurang dari 3 karakter; dipotong 15 karakter) dan memeriksa ketersediaannya otomatis. Bila sudah dipakai, ditambahkan 2 sampai 3 angka acak yang tetap menjaga panjang maksimal 15. Pengguna boleh mengganti saran. | Wajib |
+| FR-40 | Penanganan kegagalan login: pembatalan pemilih akun, gagal jaringan, dan akun ditolak menampilkan pesan di 01 Login tanpa menutup aplikasi; pengguna dapat mencoba lagi. Tidak ada kebutuhan verifikasi email dan Reset password. | Wajib |
 
 ## 4.2 Now Popping, Search, Movie Details
 
@@ -328,7 +345,7 @@ Kebutuhan bernomor FR-39 dan FR-40 adalah tambahan versi 2.0; nomor lain diperta
 
 | **ID** | **Kebutuhan** | **Prioritas** |
 | --- | --- | --- |
-| FR-35 | Profile menampilkan username dan email (dibaca dari sesi login), statistik Watched (jumlah tiket Finished) dan Reviews (jumlah review pada plan yang tampil di Journal), Top 4 dengan tombol Edit, bagian detail akun, tombol Reset password (FR-40), dan Log out. Review mandiri (Watched before) tidak dihitung dalam Reviews. Statistik Mates, nama, dan bio tidak ada. | Wajib |
+| FR-35 | Profile menampilkan username dan email (dibaca dari sesi login), statistik Watched (jumlah tiket Finished) dan Reviews (jumlah review pada plan yang tampil di Journal), Top 4 dengan tombol Edit, bagian detail akun dan Log out. Review mandiri (Watched before) tidak dihitung dalam Reviews. Statistik Mates, nama, dan bio tidak ada. | Wajib |
 | FR-37 | State plan hanya berubah saat tombol ditekan, kecuali FR-27 yang dijalankan sistem (pg_cron). | Wajib |
 | FR-38 | State Finished, Canceled, dan Declined bersifat final dan tidak dapat dikembalikan. | Wajib |
 
@@ -360,7 +377,8 @@ State melekat pada tiket tiap anggota plan (plan_members), bukan pada plan secar
 | Review | Schedule (Finished, belum review); Journal (Finished, belum review) | State Finished | Ke 11 Write Review |
 | See review | Journal (sudah review); Movie Details (review mandiri) | Review sudah ada | Ke 12 Mates Review |
 | Review (Movie Details) | 05 Movie Details | Belum ada review mandiri | Ke 11, mode Solo - Watched before |
-| Lupa password / Reset password | 01 Login, 14 Profile | Email terdaftar (Login) atau pengguna login (Profile) | Kode OTP dikirim ke email; password diganti |
+| Lanjut dengan Google | 01 Login | Selalu tampil; disabled saat loading | Sesi Supabase; ke 02 Pilih username bila profil belum ada, selain itu ke 03 |
+| Simpan (username) | 02 Pilih username | Format valid dan username tersedia | create_profile; ke 03 Now Popping |
 
 ## 5.3 Visibilitas Kartu per Halaman
 
@@ -399,7 +417,8 @@ Perubahan yang menyentuh lebih dari satu baris atau milik orang lain tidak ditul
 | cancel_plan | Cancel (FR-22) | Mate: tiket sendiri. Host: semua tiket Pending/Accepted pada plan |
 | finish_plan | Finish (FR-23) | Cek Accepted dan now() >= start_at; ubah ke Finished; hapus baris Bucket milik pemanggil untuk film itu |
 | find_profile | Tag mates (FR-19) | Kembalikan id dan username bila username cocok persis dan bukan milik pemanggil |
-| handle_new_user (trigger) | Register (FR-02) | Buat baris profiles saat akun baru terbentuk; gagal bersih bila username sudah dipakai |
+| is_username_available | Pilih username (FR-02) | Kembalikan true bila username (dinormalkan huruf kecil) belum dipakai; hanya untuk user login |
+| create_profile | Simpan di 02 Pilih username (FR-03) | Validasi format, isi profiles (id = auth.uid()); error "username taken" bila bentrok. Menggantikan trigger handle_new_user |
 | expire-pending-invites (pg_cron) | Tiap menit (FR-27) | Ubah tiket Pending yang plan-nya start_at < now() menjadi Declined |
 
 ## 5.6 Diagram State
@@ -416,18 +435,18 @@ Transisi state sebuah anggota plan (tiket) milik satu user. Garis putus-putus me
 | --- | --- | --- |
 | NFR-01 | Platform | Target rilis Android (APK/AAB) dengan Flutter; layout acuan 390 x 844 dan responsif pada ukuran layar Android lain. Rilis iOS di luar lingkup. |
 | NFR-02 | Kinerja (target) | Daftar film tampil maksimal 3 detik pada koneksi normal; loading memakai skeleton. Kartu Bucket, Journal, dan Ticket Box dibaca dari database dengan join ke movies sehingga tidak memanggil TMDB per kartu. |
-| NFR-03 | Keamanan | RLS aktif di semua tabel dan merupakan satu-satunya penjaga data (anon key ada di aplikasi). Ringkasan policy ada di 7.10. Aplikasi tidak memiliki izin UPDATE langsung pada plans dan plan_members; perubahan lewat fungsi database. Review tidak memiliki policy update dan delete. Service_role key tidak boleh masuk aplikasi atau repository. Password dikelola Supabase Auth; email tidak disimpan di tabel profiles. |
+| NFR-03 | Keamanan | RLS aktif di semua tabel dan merupakan satu-satunya penjaga data (anon key ada di aplikasi). Ringkasan policy ada di 7.10. Aplikasi tidak memiliki izin UPDATE langsung pada plans dan plan_members; perubahan lewat fungsi database. Review tidak memiliki policy update dan delete. Service_role key tidak boleh masuk aplikasi atau repository. Identitas dikelola Google dan Supabase Auth; email tidak disimpan di tabel profiles. |
 | NFR-04 | Real-time | Supabase Realtime hanya dipakai untuk Ticket Box dan badge undangan (FR-36): aplikasi men-stream tabel plan_members milik user lalu memuat ulang detail kartu saat ada perubahan. Layar lain dimuat saat dibuka dan dapat di-refresh dengan tarik-untuk-refresh. Perilaku stream() harus diuji di proyek sebelum dianggap final (Lampiran B). |
 | NFR-05 | Konsistensi UI | Satu komponen kartu untuk Schedule, Ticket Box, dan Journal; satu MovieSearchPicker untuk Search, Top 4, dan Create Plan; warna state seragam; mengikuti design token Figma. |
 | NFR-06 | Keandalan | Kegagalan jaringan menampilkan pesan dan retry. Operasi yang mengubah lebih dari satu data (create_plan, finish_plan, cancel_plan) dikerjakan sebagai satu transaksi database sehingga tidak ada keadaan setengah jadi. |
 | NFR-07 | Privasi | Review Solo hanya terlihat penulis; review Group hanya terlihat peserta plan (ditegakkan RLS). Pengguna tidak dapat menelusuri daftar user; username hanya dapat dicari dengan exact match. |
 | NFR-08 | Pemeliharaan | Kode dipisah menjadi layer UI, provider, dan repository (TMDB dan Supabase) agar mudah diuji. Skema database (tabel, constraint, RLS, fungsi, cron) ditulis sebagai file .sql di repository dan dijalankan di SQL Editor Supabase. |
 | NFR-09 | Data eksternal | Data film TMDB tidak disalin penuh. Tabel movies hanya berisi film yang pernah dipakai fitur penyimpan (Plan to watch, Top 4, Save plan, Post review) dengan kolom id, title, poster_path, release_date. Penyisipan memakai upsert dengan ignoreDuplicates sehingga baris yang ada tidak berubah; user hanya dapat insert, bukan update. Atribusi TMDB ditampilkan. |
-| NFR-10 | Pengujian | Unit test untuk logika murni (validasi username dan password, pemetaan genre, penyaringan hasil search, status tombol) dan widget test untuk komponen utama (kartu, MovieSearchPicker, form Login/Register). Fungsi database diuji manual dengan skenario di SQL Editor. |
+| NFR-10 | Pengujian | Unit test untuk logika murni (validasi username, pemetaan genre, penyaringan hasil search, status tombol) dan widget test untuk komponen utama (kartu, MovieSearchPicker, layar Login dan Pilih username; validasi username; provider auth dengan repository tiruan). Fungsi database diuji manual dengan skenario di SQL Editor. |
 | NFR-11 | Deployment | Aplikasi dibangun dengan flutter build apk --release (atau appbundle untuk AAB) lalu diunggah ke GitHub Release sebagai tempat unduhan. Tidak ada deployment server. |
-| NFR-12 | Konfigurasi dan rahasia | Token TMDB diberikan lewat --dart-define dan tidak di-commit. URL dan anon key Supabase boleh ada di aplikasi; service_role key tidak boleh. |
+| NFR-12 | Konfigurasi dan rahasia | Token TMDB dan GOOGLE_WEB_CLIENT_ID diberikan lewat --dart-define (.env.local, tidak di-commit). URL dan anon key Supabase boleh ada di aplikasi; service_role key dan client secret Google tidak boleh. Hapus bypass SKIP_AUTH sebelum rilis. |
 | NFR-13 | Operasional Supabase | Satu proyek dipakai bersama untuk pengembangan dan demo. Ditetapkan satu pemilik proyek dan siapa yang boleh mengubah skema. Pastikan proyek aktif (tidak ter-pause) dan job pg_cron berjalan sebelum presentasi Pekan 16. |
-| NFR-14 | Pengiriman email | Email verifikasi dan reset password memakai Supabase Auth; template Reset Password diubah agar memuat kode OTP ({{ .Token }}). Batas kirim SMTP bawaan harus diuji dengan alamat di luar tim; bila tidak memadai, dipasang SMTP sendiri di pengaturan Auth. |
+| NFR-14 | Autentikasi Google | Google Cloud: OAuth consent screen status In production, client ID Web (didaftarkan di Supabase) dan client ID Android per SHA-1 developer (SHA-1 debug berbeda tiap laptop). Provider Google diaktifkan di Supabase. Tidak ada kebutuhan SMTP. |
 
 # 7. Pemodelan Sistem
 
@@ -453,8 +472,8 @@ UC10 sampai UC20.
 
 | **ID** | **Nama** | **Aktor** | **Kebutuhan** |
 | --- | --- | --- | --- |
-| UC01 | Register | Pengguna, Supabase | FR-01, 02, 39 |
-| UC02 | Login | Pengguna, Supabase | FR-03, 04, 39 |
+| UC01 | Login dengan Google | Pengguna, Google, Supabase | FR-01, 04, 40 |
+| UC02 | Pilih username | Pengguna, Supabase | FR-02, 03, 39 |
 | UC03 | Log out | Pengguna | FR-05 |
 | UC04 | Cari film | Pengguna, TMDB | FR-07 |
 | UC05 | Lihat detail film | Pengguna, TMDB | FR-11 |
@@ -474,25 +493,25 @@ UC10 sampai UC20.
 | UC19 | Tulis review | Pengguna | FR-30 s.d. 32, 34 |
 | UC20 | Lihat review (See review) | Pengguna | FR-33 |
 | UC21 | Lihat Profile | Pengguna | FR-35 |
-| UC22 | Reset password | Pengguna, Supabase | FR-40 |
+| UC22 | (dihapus pada v2.1) | - | - |
 
 ## 7.3 Spesifikasi Use Case Terpilih
 
-| **UC01** | **Register** |
+| **UC01** | **Login dengan Google** |
 | --- | --- |
-| Aktor | Pengguna, Supabase Auth |
-| Pra-kondisi | Pengguna berada di 02 Register |
-| Alur utama | 1. Pengguna mengisi Username, Email, dan Password. 2. Format valid; tombol Register aktif dan ditekan. 3. Sistem mengirim pendaftaran ke Supabase Auth dengan username pada metadata. 4. Trigger database membuat baris profiles; Supabase mengirim email verifikasi. 5. Sistem menampilkan info agar pengguna memeriksa email, lalu mengarahkan ke 01 Login. |
-| Alur alternatif | Field kosong atau format tidak valid: Register disabled. Username atau email sudah dipakai: pendaftaran gagal bersih, pesan error tampil, tidak ada akun yatim. Email belum diverifikasi: Login ditolak dengan pesan. |
-| Pasca-kondisi | Akun dan profil terbentuk; akun dapat login setelah email diverifikasi |
+| Aktor | Pengguna, Google, Supabase Auth |
+| Pra-kondisi | Pengguna berada di 01 Login; perangkat memiliki akun Google |
+| Alur utama | 1. Pengguna menekan Lanjut dengan Google. 2. Pemilih akun Google Android tampil; pengguna memilih akun. 3. Google mengembalikan ID token. 4. Sistem memanggil signInWithIdToken; Supabase membuat atau memakai pengguna di auth.users dan mengembalikan sesi. 5. Sistem membaca profiles untuk auth.uid(): bila ada, buka 03 Now Popping; bila tidak, buka 02 Pilih username (UC02). |
+| Alur alternatif | Pemilih dibatalkan, jaringan gagal, atau akun ditolak: pesan error di 01 Login, tombol aktif kembali. |
+| Pasca-kondisi | Sesi aktif tersimpan di perangkat |
 
-| **UC02** | **Login** |
+| **UC02** | **Pilih username** |
 | --- | --- |
-| Aktor | Pengguna, Supabase Auth |
-| Pra-kondisi | Pengguna sudah memiliki akun terverifikasi dan berada di 01 Login |
-| Alur utama | 1. Pengguna mengisi Email dan Password. 2. Tombol Login aktif; pengguna menekannya. 3. Sistem menampilkan loading dan mengirim kredensial ke Supabase Auth. 4. Autentikasi berhasil; sistem membuka 03 Now Popping. |
-| Alur alternatif | Field kosong: tombol Login disabled. Autentikasi gagal atau email belum diverifikasi: pesan error tampil di bawah field. Pengguna menekan Lupa password: lanjut ke UC22. |
-| Pasca-kondisi | Sesi aktif tersimpan |
+| Aktor | Pengguna, Supabase |
+| Pra-kondisi | Pengguna sudah login Google tetapi belum memiliki baris profiles |
+| Alur utama | 1. Layar menampilkan saran username dari email. 2. Pengguna menerima atau mengganti; format dicek dan ketersediaan dicek lewat is_username_available (debounce). 3. Simpan aktif; pengguna menekannya. 4. Sistem memanggil create_profile. 5. Profil terbentuk; sistem membuka 03 Now Popping. |
+| Alur alternatif | Format tidak valid atau username dipakai: Simpan disabled dan pesan tampil. Bentrok saat simpan ("username taken"): pesan ramah dan saran baru. |
+| Pasca-kondisi | Baris profiles terbentuk untuk pengguna |
 
 | **UC07** | **Can****'****t decide** |
 | --- | --- |
@@ -542,13 +561,9 @@ UC10 sampai UC20.
 | Alur alternatif | Bintang belum dipilih: Post review disabled. Dari Movie Details: mode Solo - Watched before. Review untuk plan atau film itu sudah ada: ditolak oleh constraint unik. |
 | Pasca-kondisi | Review tersimpan dan tidak dapat diedit |
 
-| **UC22** | **Reset password** |
-| --- | --- |
-| Aktor | Pengguna, Supabase Auth |
-| Pra-kondisi | Pengguna berada di 01 Login (menekan Lupa password) atau di 14 Profile (menekan Reset password) |
-| Alur utama | 1. Dari Login, pengguna mengisi email; dari Profile, email akun terisi otomatis. 2. Sistem meminta Supabase Auth mengirim kode OTP 6 digit ke email. 3. Sistem menampilkan kolom kode dan password baru. 4. Pengguna memasukkan kode dan password baru, lalu menekan Simpan. 5. Sistem memverifikasi kode dan memperbarui password; dari Login pengguna kembali ke 01 Login, dari Profile tampil pesan berhasil. |
-| Alur alternatif | Email tidak terdaftar atau gagal terkirim (batas SMTP): pesan error dan coba lagi. Kode salah atau kedaluwarsa: pesan error dan kirim ulang kode. Password kurang dari 6 karakter: Simpan disabled. |
-| Pasca-kondisi | Password diperbarui |
+| **UC22** | **Dihapus pada v2.1** |
+| --- |
+| Reset password tidak diperlukan karena Popmates tidak memiliki password. Nomor UC22 tidak dipakai ulang agar rujukan tetap konsisten. |
 
 ## 7.4 Diagram Navigasi
 
@@ -562,15 +577,15 @@ Setiap flowchart menggambarkan fungsi dan tombol pada satu halaman beserta state
 
 ### Flowchart 01 Login (Pop Access)
 
-Login email dan password, validasi field, dan perpindahan ke Register.
+Login dengan Google, state loading dan error, lalu percabangan profil ada atau belum.
 
 *Gambar 6. Flowchart 01 Login (Pop Access)*
 
-### Flowchart 02 Register (Pop Access)
+### Flowchart 02 Pilih username (Pop Access)
 
-Pendaftaran dengan username unik dan verifikasi email.
+Saran username, cek ketersediaan, dan create_profile.
 
-*Gambar 7. Flowchart 02 Register (Pop Access)*
+*Gambar 7. Flowchart 02 Pilih username (Pop Access)*
 
 ### Flowchart 03 Now Popping dan 04 Search
 
@@ -634,15 +649,13 @@ Tampilan hasil review Solo dan Group.
 
 ### Flowchart 14 Profile
 
-Statistik, Top 4, Reset password, dan Log out.
+Statistik, Top 4, dan Log out.
 
 *Gambar 18. Flowchart 14 Profile*
 
-### Flowchart Reset password (Lupa password)
+### Flowchart Reset password (dihapus pada v2.1)
 
-Alur kode OTP dari Login atau Profile.
-
-*Gambar 19. Flowchart Reset password (Lupa password)*
+Tidak dipakai. Nomor Gambar 19 dibiarkan kosong agar nomor gambar lain tetap.
 
 ## 7.6 Data Flow Diagram Level 0 (Diagram Konteks)
 
@@ -658,7 +671,7 @@ Enam proses utama dan lima penyimpanan data.
 
 ## 7.8 Entity Relationship Diagram
 
-Entitas dan relasi data aplikasi di Supabase (PostgreSQL). MOVIES adalah entitas nyata berupa cache bersama; tabel lain merujuknya lewat movie_id. Email tersimpan di auth.users (milik Supabase) dan tidak ada di PROFILES.
+Entitas dan relasi data aplikasi di Supabase (PostgreSQL). MOVIES adalah entitas nyata berupa cache bersama; tabel lain merujuknya lewat movie_id. Email tersimpan di auth.users (milik Supabase) dan tidak ada di PROFILES. Baris PROFILES dibuat lewat RPC create_profile.
 
 *Gambar 22. Entity Relationship Diagram*
 
@@ -670,7 +683,7 @@ Entitas dan relasi data aplikasi di Supabase (PostgreSQL). MOVIES adalah entitas
 | --- | --- | --- |
 | id (PK, FK) | uuid | Sama dengan id di auth.users; hapus berantai |
 | username | text | Unik, check ^[a-z0-9]{3,15}$, huruf kecil; dipakai untuk tampilan dan tag |
-| created_at | timestamptz | Waktu register |
+| created_at | timestamptz | Waktu profil dibuat |
 
 **MOVIES**
 
@@ -741,7 +754,7 @@ Skema ditulis sebagai file SQL di repository (draf inti di Lampiran A). Bagian i
 
 | **Tabel** | **SELECT** | **INSERT** | **UPDATE / DELETE** |
 | --- | --- | --- | --- |
-| profiles | Milik sendiri, atau user yang satu plan dengan saya | Hanya lewat trigger handle_new_user | Tidak ada (profil tidak dapat diedit) |
+| profiles | Milik sendiri, atau user yang satu plan dengan saya | Hanya lewat RPC create_profile | Tidak ada (profil tidak dapat diedit) |
 | movies | Semua user login | Semua user login | Tidak ada (user tidak boleh mengubah data film) |
 | bucket_items | Milik sendiri | Milik sendiri | DELETE milik sendiri; UPDATE tidak ada |
 | top4_items | Milik sendiri | Milik sendiri | Milik sendiri |
@@ -776,9 +789,9 @@ Draf awal untuk dijalankan dan diuji di SQL Editor Supabase, lalu disimpan sebag
 | create table profiles (   id uuid primary key references auth.users(id) on delete cascade,   username text not null unique check (username ~ '^[a-z0-9]{3,15}$'),   created_at timestamptz not null default now() );  create table movies (   id int primary key,               -- id TMDB   title text not null,   poster_path text,   release_date date );  create table bucket_items (   user_id uuid not null references profiles(id) on delete cascade,   movie_id int not null references movies(id),   added_at timestamptz not null default now(),   primary key (user_id, movie_id) );  create table top4_items (   user_id uuid not null references profiles(id) on delete cascade,   slot int not null check (slot between 1 and 4),   movie_id int not null references movies(id),   primary key (user_id, slot),   unique (user_id, movie_id) deferrable initially deferred );  create table plans (   id uuid primary key default gen_random_uuid(),   host_id uuid not null references profiles(id),   type text not null check (type in ('personal','group')),   movie_id int not null references movies(id),   start_at timestamptz not null,   location text,   note text,   created_at timestamptz not null default now() );  create table plan_members (   plan_id uuid not null references plans(id) on delete cascade,   user_id uuid not null references profiles(id),   role text not null check (role in ('host','mate')),   status text not null check (status in     ('pending','accepted','declined','canceled','finished')),   responded_at timestamptz,   finished_at timestamptz,   primary key (plan_id, user_id) ); create index on plan_members (user_id, status);  create table reviews (   id uuid primary key default gen_random_uuid(),   author_id uuid not null references profiles(id),   plan_id uuid references plans(id),   movie_id int not null references movies(id),   rating int not null check (rating between 1 and 10),   body text,   created_at timestamptz not null default now() ); create unique index reviews_plan_author on reviews (plan_id, author_id)   where plan_id is not null; create unique index reviews_solo on reviews (author_id, movie_id)   where plan_id is null; |
 | --- |
 
-### A.2 Trigger profil saat Register
+### A.2 Pembuatan profil (v2.1: RPC, tanpa trigger)
 
-| create function handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$ begin   insert into profiles (id, username)   values (new.id, lower(new.raw_user_meta_data->>'username'));   return new;   -- username dipakai: UNIQUE gagal, pendaftaran dibatalkan bersih end $$;  create trigger on_auth_user_created   after insert on auth.users   for each row execute function handle_new_user(); |
+| -- v2.1: tidak ada trigger handle_new_user. Profil dibuat setelah login Google lewat RPC.  create function is_username_available(p_username text) returns boolean language sql stable security definer set search_path = public as $$   select not exists (select 1 from profiles where username = lower(trim(p_username))) $$;  create function create_profile(p_username text) returns void language plpgsql security definer set search_path = public as $$ declare v_name text := lower(trim(p_username)); begin   if auth.uid() is null then raise exception 'not authenticated'; end if;   if v_name !~ '^[a-z0-9]{3,15}$' then raise exception 'invalid username'; end if;   insert into profiles (id, username) values (auth.uid(), v_name); exception when unique_violation then   raise exception 'username taken'; end $$;  revoke all on function is_username_available(text), create_profile(text) from public; grant execute on function is_username_available(text), create_profile(text) to authenticated; |
 | --- |
 
 ### A.3 Fungsi bantu, view, dan contoh policy
@@ -788,7 +801,7 @@ Draf awal untuk dijalankan dan diuji di SQL Editor Supabase, lalu disimpan sebag
 
 ### A.4 Fungsi aksi (RPC)
 
-| create function create_plan(p_movie_id int, p_type text, p_start_at timestamptz,   p_location text, p_note text, p_mates uuid[] default '{}') returns uuid language plpgsql security definer set search_path = public as $$ declare v_id uuid; m uuid; begin   if auth.uid() is null then raise exception 'not authenticated'; end if;   if p_start_at <= now() then raise exception 'start_at must be in the future'; end if;   if p_type = 'group' and coalesce(array_length(p_mates, 1), 0) = 0 then     raise exception 'group plan needs at least one mate'; end if;   insert into plans (host_id, type, movie_id, start_at, location, note)   values (auth.uid(), p_type, p_movie_id, p_start_at, p_location, p_note)   returning id into v_id;   insert into plan_members (plan_id, user_id, role, status, responded_at)   values (v_id, auth.uid(), 'host', 'accepted', now());   if p_type = 'group' then     foreach m in array p_mates loop       if m <> auth.uid() then         insert into plan_members (plan_id, user_id, role, status)         values (v_id, m, 'mate', 'pending') on conflict do nothing;       end if;     end loop;   end if;   return v_id; end $$;  create function respond_invite(p_plan_id uuid, p_accept boolean) returns void language plpgsql security definer set search_path = public as $$ declare v_start timestamptz; begin   select start_at into v_start from plans where id = p_plan_id;   if p_accept and v_start <= now() then raise exception 'invitation expired'; end if;   update plan_members      set status = case when p_accept then 'accepted' else 'declined' end,          responded_at = now()    where plan_id = p_plan_id and user_id = auth.uid() and status = 'pending';   if not found then raise exception 'no pending invitation'; end if; end $$;  create function cancel_plan(p_plan_id uuid) returns void language plpgsql security definer set search_path = public as $$ declare v_host uuid; begin   select host_id into v_host from plans where id = p_plan_id;   if v_host = auth.uid() then     update plan_members set status = 'canceled'      where plan_id = p_plan_id and status in ('pending','accepted');   else     update plan_members set status = 'canceled'      where plan_id = p_plan_id and user_id = auth.uid() and status = 'accepted';   end if;   if not found then raise exception 'nothing to cancel'; end if; end $$;  create function finish_plan(p_plan_id uuid) returns void language plpgsql security definer set search_path = public as $$ declare v_movie int; v_start timestamptz; begin   select movie_id, start_at into v_movie, v_start from plans where id = p_plan_id;   if v_start > now() then raise exception 'not started yet'; end if;   update plan_members set status = 'finished', finished_at = now()    where plan_id = p_plan_id and user_id = auth.uid() and status = 'accepted';   if not found then raise exception 'ticket is not accepted'; end if;   delete from bucket_items where user_id = auth.uid() and movie_id = v_movie; end $$;  create function find_profile(p_username text) returns table (id uuid, username text) language sql stable security definer set search_path = public as $$   select id, username from profiles    where username = lower(p_username) and id <> auth.uid() $$;  -- hak eksekusi: hanya user login revoke all on function create_plan, respond_invite, cancel_plan,   finish_plan, find_profile from public; grant execute on function create_plan, respond_invite, cancel_plan,   finish_plan, find_profile to authenticated; |
+| create function create_plan(p_movie_id int, p_type text, p_start_at timestamptz,   p_location text, p_note text, p_mates uuid[] default '{}') returns uuid language plpgsql security definer set search_path = public as $$ declare v_id uuid; m uuid; begin   if auth.uid() is null then raise exception 'not authenticated'; end if;   if p_start_at <= now() then raise exception 'start_at must be in the future'; end if;   if p_type = 'group' and coalesce(array_length(p_mates, 1), 0) = 0 then     raise exception 'group plan needs at least one mate'; end if;   insert into plans (host_id, type, movie_id, start_at, location, note)   values (auth.uid(), p_type, p_movie_id, p_start_at, p_location, p_note)   returning id into v_id;   insert into plan_members (plan_id, user_id, role, status, responded_at)   values (v_id, auth.uid(), 'host', 'accepted', now());   if p_type = 'group' then     foreach m in array p_mates loop       if m <> auth.uid() then         insert into plan_members (plan_id, user_id, role, status)         values (v_id, m, 'mate', 'pending') on conflict do nothing;       end if;     end loop;   end if;   return v_id; end $$;  create function respond_invite(p_plan_id uuid, p_accept boolean) returns void language plpgsql security definer set search_path = public as $$ declare v_start timestamptz; begin   select start_at into v_start from plans where id = p_plan_id;   if p_accept and v_start <= now() then raise exception 'invitation expired'; end if;   update plan_members      set status = case when p_accept then 'accepted' else 'declined' end,          responded_at = now()    where plan_id = p_plan_id and user_id = auth.uid() and status = 'pending';   if not found then raise exception 'no pending invitation'; end if; end $$;  create function cancel_plan(p_plan_id uuid) returns void language plpgsql security definer set search_path = public as $$ declare v_host uuid; begin   select host_id into v_host from plans where id = p_plan_id;   if v_host = auth.uid() then     update plan_members set status = 'canceled'      where plan_id = p_plan_id and status in ('pending','accepted');   else     update plan_members set status = 'canceled'      where plan_id = p_plan_id and user_id = auth.uid() and status = 'accepted';   end if;   if not found then raise exception 'nothing to cancel'; end if; end $$;  create function finish_plan(p_plan_id uuid) returns void language plpgsql security definer set search_path = public as $$ declare v_movie int; v_start timestamptz; begin   select movie_id, start_at into v_movie, v_start from plans where id = p_plan_id;   if v_start > now() then raise exception 'not started yet'; end if;   update plan_members set status = 'finished', finished_at = now()    where plan_id = p_plan_id and user_id = auth.uid() and status = 'accepted';   if not found then raise exception 'ticket is not accepted'; end if;   delete from bucket_items where user_id = auth.uid() and movie_id = v_movie; end $$;  create function find_profile(p_username text) returns table (id uuid, username text) language sql stable security definer set search_path = public as $$   select id, username from profiles    where username = lower(p_username) and id <> auth.uid() $$;  -- hak eksekusi: hanya user login (is_username_available dan create_profile: lihat A.2) revoke all on function create_plan, respond_invite, cancel_plan,   finish_plan, find_profile from public; grant execute on function create_plan, respond_invite, cancel_plan,   finish_plan, find_profile to authenticated; |
 | --- |
 
 ### A.5 Job terjadwal (FR-27)
@@ -802,7 +815,7 @@ Draf awal untuk dijalankan dan diuji di SQL Editor Supabase, lalu disimpan sebag
 
 - Backend Supabase (Auth, PostgreSQL, Realtime); frontend langsung di APK/AAB tanpa hosting; rilis lewat GitHub Release.
 
-- Login email dan password; Register dengan username, email, password; verifikasi email dan reset password memakai Supabase Auth bawaan.
+- Login hanya dengan Google (google_sign_in + signInWithIdToken); username dipilih sekali di layar Pilih username (saran otomatis dari email, boleh diganti); tidak ada Register, verifikasi email, maupun Reset password. Profil dibuat lewat RPC create_profile.
 
 - Tabel movies bersama (opsi B) tanpa kolom genre; baris dibuat lewat upsert saat film pertama dipakai.
 
@@ -818,7 +831,7 @@ Draf awal untuk dijalankan dan diuji di SQL Editor Supabase, lalu disimpan sebag
 
 - Teks genre dihapus dari kartu film; genre hanya tampil di Movie Details (FR-41 dibatalkan, genre/movie/list tidak dipakai).
 
-- Reset password memakai kode OTP 6 digit (tanpa deep link). Verifikasi email saat Register cukup dengan membuka tautan di browser lalu login di aplikasi.
+- Verifikasi email dan reset password dihapus (digantikan Google Sign-In, v2.1).
 
 ## B.2 Asumsi yang telah disetujui
 
@@ -826,9 +839,9 @@ Draf awal untuk dijalankan dan diuji di SQL Editor Supabase, lalu disimpan sebag
 
 | **Asumsi** | **Alasan** |
 | --- | --- |
-| Password minimal 6 karakter | Mengikuti usulan aturan Register sebelumnya dan batas bawaan Supabase Auth |
+| Username tidak dapat diubah setelah dipilih | Popmates tidak memiliki fitur edit profil; teman men-tag lewat username |
 | Bio dan nama tampilan dihapus dari Profile | Pengguna menyatakan hanya username dan email; bio tidak disebut ulang |
-| Reset password tersedia di Profile dan lewat Lupa password di Login (keduanya wajib) | Disetujui kelompok |
+| Keputusan A: username dipilih sendiri | Teman men-tag lewat username, sehingga pemilik harus mengetahui dan menyetujuinya; opsi otomatis penuh ditolak |
 | Satu review mandiri per user per film | Konsekuensi unique (author, movie) yang disepakati; menonton ulang lewat plan baru |
 | Review mandiri tidak dihitung dalam statistik Reviews | Reviews menghitung review pada plan yang tampil di Journal |
 | Chip dengan banyak genre memakai OR (pemisah │) pada with_genres | Agar hasil tidak terlalu sempit; dapat diubah ke AND bila hasil terlalu luas |
@@ -837,7 +850,7 @@ Draf awal untuk dijalankan dan diuji di SQL Editor Supabase, lalu disimpan sebag
 
 - **Genre pada kartu film:** dihapus. Prototipe Figma perlu diubah (Tabel 5).
 
-- **Cara reset password:** kode OTP (tersimpel, tanpa konfigurasi deep link Android). Di dashboard Supabase, template email Reset Password diubah agar menampilkan kode ({{ .Token }}); aplikasi memakai resetPasswordForEmail, verifyOTP (type recovery), lalu updateUser(password).
+- **Cara autentikasi (v2.1):** Google Sign-In native. Alur: pemilih akun Android, ID token, signInWithIdToken, sesi di perangkat. Tidak memakai signInWithOAuth berbasis browser karena membutuhkan deep link dan intent-filter. Web client ID dipakai sebagai serverClientId; client ID Android didaftarkan per SHA-1 di Google Cloud.
 
 ## B.3 Perlu dicek langsung (bukan keputusan)
 
@@ -846,9 +859,10 @@ Draf awal untuk dijalankan dan diuji di SQL Editor Supabase, lalu disimpan sebag
 | **Pemeriksaan** | **Cara** | **Dampak bila hasilnya berbeda** |
 | --- | --- | --- |
 | Supabase Realtime | Tes stream() sederhana pada plan_members milik user | Bila tidak andal: Ticket Box memakai tarik-untuk-refresh dan polling ringan (NFR-04) |
-| Email dari SMTP bawaan | Daftar dan reset password memakai email di luar anggota tim; pastikan email reset menampilkan kode OTP | Bila gagal atau terbatas: pasang SMTP sendiri di pengaturan Auth (NFR-14) |
+| OAuth consent screen dan test user | Ubah status ke In production; bila masih Testing, hanya email test user yang bisa login | Bila tidak: teman dan dosen gagal login; daftarkan sebagai test user |
+| Login Google di emulator dan perangkat | Uji dengan dua akun Google; pastikan SHA-1 tiap laptop terdaftar | Error "developer error" atau login gagal bila SHA-1 belum terdaftar |
 | pg_cron | Aktifkan ekstensi lalu uji: buat plan dekat jam mulai dan amati perubahan ke Declined | Bila tidak tersedia di paket: pakai view status turunan sebagai cadangan |
 | Kepemilikan proyek Supabase | Tentukan satu pemilik dan siapa yang boleh mengubah skema | Mencegah tabel terhapus tidak sengaja (NFR-13) |
 | Proyek aktif sebelum presentasi | Buka dashboard dan pastikan proyek tidak ter-pause pada Pekan 16 | Job pg_cron dan seluruh fitur ikut berhenti bila ter-pause |
 
-Popmates SRS v2.0  |  Halaman
+Popmates SRS v2.1  |  Halaman

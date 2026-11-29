@@ -14,13 +14,11 @@ Future<void> main() async {
     return;
   }
 
-  // Inisialisasi Supabase bila URL tersedia (dilewati bila kosong saat SKIP_AUTH aktif)
-  if (AppConfig.supabaseUrl.isNotEmpty && AppConfig.supabaseAnonKey.isNotEmpty) {
-    await Supabase.initialize(
-      url: AppConfig.supabaseUrl,
-      anonKey: AppConfig.supabaseAnonKey,
-    );
-  }
+  // Inisialisasi Supabase
+  await Supabase.initialize(
+    url: AppConfig.supabaseUrl,
+    anonKey: AppConfig.supabaseAnonKey,
+  );
 
   runApp(const PopmatesApp());
 }

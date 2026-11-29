@@ -165,4 +165,18 @@ class ReviewProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// Clears user-specific state on logout.
+  void reset() {
+    _isPosting = false;
+    _postError = null;
+    _matesReviews = [];
+    _planMates = [];
+    _isLoadingMates = false;
+    _matesError = null;
+    _journalTickets = [];
+    _isLoadingJournal = false;
+    _journalError = null;
+    notifyListeners();
+  }
 }

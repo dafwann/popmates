@@ -9,7 +9,7 @@
         "--dart-define=TMDB_TOKEN=eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI2MWI3NjkwZmYyNjI3ZmY1YmIzMDdiMTY3MTAwOWZiMCIsIm5iZiI6MTc5NTczMTA3Ny4wMzAwMDAyLCJzdWIiOiI2YjA4YWU4NTAzZDM3NzE1NzQ2ZDAzNGMiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.yqhU6wS2_0jr9RfihQgVXrABnjCaSbQO77cZ38fsp1E",
         "--dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co",
         "--dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY",
-        "--dart-define=SKIP_AUTH=true"
+        "--dart-define=GOOGLE_WEB_CLIENT_ID=YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com"
       ],
       "program": "lib/main.dart"
     },
@@ -22,7 +22,7 @@
         "--dart-define=TMDB_TOKEN=eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI2MWI3NjkwZmYyNjI3ZmY1YmIzMDdiMTY3MTAwOWZiMCIsIm5iZiI6MTc5NTczMTA3Ny4wMzAwMDAyLCJzdWIiOiI2YjA4YWU4NTAzZDM3NzE1NzQ2ZDAzNGMiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.yqhU6wS2_0jr9RfihQgVXrABnjCaSbQO77cZ38fsp1E",
         "--dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co",
         "--dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY",
-        "--dart-define=SKIP_AUTH=true"
+        "--dart-define=GOOGLE_WEB_CLIENT_ID=YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com"
       ],
       "program": "lib/main.dart"
     }

@@ -1,6 +1,6 @@
 # Panduan Setup Database Supabase Popmates
 
-Dokumen ini memandu eksekusi skema database, fungsi RPC, RLS, Realtime, dan konfigurasi Supabase Auth untuk aplikasi mobile **Popmates**.
+Dokumen ini memandu eksekusi skema database, fungsi RPC, RLS, Realtime, dan konfigurasi Google Sign-In di Supabase Auth untuk aplikasi mobile **Popmates** (SRS v2.1).
 
 ---
 
@@ -10,48 +10,33 @@ Buka dashboard Supabase proyek Anda, masuk ke menu **SQL Editor**, dan jalankan 
 
 1. **`001_tables.sql`**
    Membuat tabel `profiles`, `movies`, `bucket_items`, `top4_items`, `plans`, `plan_members`, `reviews` beserta seluruh constraint dan indeksnya.
-2. **`002_trigger.sql`**
-   Membuat fungsi dan trigger `handle_new_user()` pada `auth.users` untuk membuat baris di `profiles` secara otomatis saat pendaftaran.
+2. **`002_profile_rpc.sql`**
+   Membuat fungsi RPC `is_username_available(p_username)` dan `create_profile(p_username)` (`security definer`) untuk pengecekan dan pembuatan baris di `profiles` setelah login Google pertama kali (tanpa trigger pada `auth.users`).
 3. **`003_rls.sql`**
-   Mengaktifkan Row Level Security (RLS) di seluruh tabel dan mendefinisikan policy akses yang ketat (hanya RPC yang boleh memutasi `plans` dan `plan_members`).
+   Mengaktifkan Row Level Security (RLS) di seluruh tabel dan mendefinisikan policy akses yang ketat (`profiles` tanpa policy INSERT/UPDATE/DELETE langsung; mutasi `plans` dan `plan_members` hanya melalui RPC).
 4. **`004_views.sql`**
    Membuat view `ticket_cards` dengan atribut `security_invoker = true` untuk konsumsi layar Schedule, Ticket Box, dan Journal.
 5. **`005_functions.sql`**
-   Membuat seluruh fungsi RPC: `is_username_available`, `find_profile`, `create_plan`, `respond_invite`, `cancel_plan`, `finish_plan` beserta pengaturan hak akses `grant/revoke`.
+   Membuat fungsi RPC aksi: `find_profile`, `create_plan`, `respond_invite`, `cancel_plan`, `finish_plan` beserta pengaturan hak akses `grant/revoke`.
+   *(Catatan: `005_functions.sql` masih memuat definisi `is_username_available` versi awal dengan grant `anon`; jalankan ulang `002_profile_rpc.sql` setelah `005_functions.sql` bila ingin membatasi eksekusinya hanya untuk role `authenticated`.)*
 6. **`006_cron.sql`**
    Mengaktifkan ekstensi `pg_cron` dan menjadwalkan tugas terjadwal tiap menit untuk otomatis mengubah undangan pending yang kedaluwarsa menjadi declined.
    *(Catatan: pastikan pg_cron diaktifkan terlebih dahulu di Dashboard, lihat bagian 3).*
 7. **`007_realtime.sql`**
    Mendaftarkan tabel `plan_members` ke publikasi `supabase_realtime` untuk badge undangan dan pembaruan instan.
+8. **`008_save_top4.sql`**
+   Membuat fungsi RPC atomik untuk menyimpan susunan Top 4.
 
 ---
 
-## 2. Pengaturan Auth di Supabase Dashboard
+## 2. Pengaturan Auth Google di Supabase Dashboard (SRS v2.1)
 
-Pastikan opsi-opsi berikut diatur di dashboard Supabase:
-
-### A. Aktifkan Email Confirmation (FR-39)
-1. Buka **Authentication** → **Providers** → **Email**.
-2. Pastikan toggle **Enable Email provider** aktif.
-3. Aktifkan toggle **Confirm email** (*ON*).
-4. Klik **Save**.
-   *(Pengguna baru tidak akan bisa login sampai mengonfirmasi tautan yang dikirim ke emailnya).*
-
-### B. Template Email Reset Password dengan Kode OTP (FR-40)
-1. Buka **Authentication** → **Email Templates** → **Reset Password**.
-2. Ganti konten template email agar memuat token OTP 6 digit. Contoh isi pesan:
-   ```html
-   <h2>Reset Password Akun Popmates</h2>
-   <p>Gunakan kode 6 digit berikut di aplikasi untuk mengatur ulang password Anda:</p>
-   <h1 style="letter-spacing: 4px; color: #C9182B;">{{ .Token }}</h1>
-   <p>Kode ini berlaku dalam waktu terbatas. Jika Anda tidak meminta reset password, abaikan email ini.</p>
-   ```
-3. Klik **Save Changes**.
-
-### C. Site URL & Redirect URLs
-1. Buka **Authentication** → **URL Configuration**.
-2. Set **Site URL** ke domain default Anda (misal `https://<project-id>.supabase.co`).
-3. Pada **Redirect URLs**, biarkan default untuk browser confirmation.
+1. Buka **Authentication** → **Sign In / Providers** → **Google**.
+2. Aktifkan toggle **Enable Sign in with Google**.
+3. Isi **Client IDs** (Web Client ID dari Google Cloud) dan **Client Secret** (Web Client Secret hanya dimasukkan di sini, jangan pernah masuk ke repo atau kode aplikasi).
+4. Bila diminta, tambahkan Web Client ID (dan Android Client ID) ke **Authorized Client IDs**.
+5. Aktifkan **Skip nonce check** hanya apabila muncul error nonce saat pengujian `signInWithIdToken`.
+6. Klik **Save**. Tidak diperlukan pengaturan SMTP atau email template karena verifikasi identitas ditangani oleh Google.
 
 ---
 
@@ -71,7 +56,7 @@ Pastikan opsi-opsi berikut diatur di dashboard Supabase:
 
 | Komponen | Item Pemeriksaan | Status / Tindakan |
 |---|---|---|
-| **Supabase Realtime** | Stream pada `plan_members` milik user | Uji dengan 2 akun; saat Host membuat plan Group, badge undangan pada Mate harus bertambah secara instan. Fallback: pull-to-refresh & reload on tab change. |
-| **SMTP / Email** | Pengiriman kode OTP reset password dan verifikasi akun | Uji daftar akun dengan alamat email Gmail/pribadi. Pastikan email verifikasi masuk ke Inbox/Spam dan template Reset Password menampilkan kode `{{ .Token }}` dengan jelas. |
+| **Google Sign-In** | Login dengan 2 akun Google berbeda | Pastikan OAuth consent screen berstatus *In production* (atau daftarkan test user jika *Testing*) dan SHA-1 laptop developer terdaftar di Google Cloud. |
+| **Supabase Realtime** | Stream pada `plan_members` milik user | Uji dengan 2 akun; saat Host membuat plan Group, badge undangan pada Mate harus bertambah secara instan. Fallback: pull-to-refresh & polling 30 detik. |
 | **pg_cron** | Auto-expire undangan Pending | Jalankan `select * from cron.job;` di SQL Editor untuk memastikan job `expire-pending-invites` terdaftar. Buat plan group dengan jam mulai 2 menit ke depan, jangan direspons, dan lihat apakah status berubah menjadi `declined` setelah jam tayang lewat. |
 | **RLS Keamanan** | Pencegahan akses ilegal | Jalankan query skenario di `supabase/tests.sql` untuk memverifikasi bahwa User A tidak dapat membaca atau memutasi data User B. |

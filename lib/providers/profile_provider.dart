@@ -75,4 +75,15 @@ class ProfileProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// Clears user-specific state on logout.
+  void reset() {
+    _profile = null;
+    _watchedCount = 0;
+    _reviewsCount = 0;
+    _isLoading = false;
+    _error = null;
+    _isLoggingOut = false;
+    notifyListeners();
+  }
 }

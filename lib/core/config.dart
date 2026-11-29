@@ -1,32 +1,23 @@
-import 'package:flutter/foundation.dart';
-
-/// Reads compile-time constants injected via --dart-define.
+/// Reads compile-time constants injected via `--dart-define`.
 /// Run with:
-///   flutter run \
-///     --dart-define=TMDB_TOKEN=`token` \
-///     --dart-define=SUPABASE_URL=`url` \
-///     --dart-define=SUPABASE_ANON_KEY=`key`
-///     --dart-define=SKIP_AUTH=true
+/// `flutter run --dart-define=TMDB_TOKEN=... --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=... --dart-define=GOOGLE_WEB_CLIENT_ID=...`
 class AppConfig {
   AppConfig._();
 
   static const tmdbToken = String.fromEnvironment('TMDB_TOKEN');
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const googleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
 
-  static const _skipAuthEnv = String.fromEnvironment('SKIP_AUTH');
+  /// Whether Google Web Client ID is provided.
+  static bool get hasGoogleWebClientId => googleWebClientId.trim().isNotEmpty;
 
-  /// Temporary debug bypass flag. Only active in debug mode (kDebugMode).
-  /// MUST be removed once Fase 2 (Auth) is completed.
-  static bool get isAuthBypassed =>
-      kDebugMode && (_skipAuthEnv == 'true' || const bool.fromEnvironment('SKIP_AUTH'));
-
-  /// Returns a list of env-var names that are missing.
+  /// Returns a list of env-var names that are missing for core app startup.
   static List<String> get missingKeys {
     return [
       if (tmdbToken.isEmpty) 'TMDB_TOKEN',
-      if (!isAuthBypassed && supabaseUrl.isEmpty) 'SUPABASE_URL',
-      if (!isAuthBypassed && supabaseAnonKey.isEmpty) 'SUPABASE_ANON_KEY',
+      if (supabaseUrl.isEmpty) 'SUPABASE_URL',
+      if (supabaseAnonKey.isEmpty) 'SUPABASE_ANON_KEY',
     ];
   }
 

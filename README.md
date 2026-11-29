@@ -1,7 +1,7 @@
 # Popmates 🍿
 
-> Aplikasi perencana jadwal nonton film bersama teman.
-> Mata Kuliah: Pemrograman Mobile
+> Aplikasi Android perencana jadwal nonton film bersama teman.  
+> Mata Kuliah: Pemrograman Mobile (SRS v2.1)
 
 ---
 
@@ -12,6 +12,7 @@
 | Flutter | 3.22+ |
 | Dart | 3.3+ |
 | Android SDK | API 21+ (minSdk) |
+| Emulator / Perangkat | Image bertanda **Google Play** (Google Play Services aktif) |
 
 ---
 
@@ -27,31 +28,70 @@ flutter pub get
 
 ### 2. Siapkan variabel konfigurasi
 
-Aplikasi membaca tiga nilai dari `--dart-define`. **Jangan hardcode di kode.**
+Aplikasi membaca empat nilai dari `--dart-define` (lihat `.env.example`). **Jangan hardcode di kode.**
 
 | Variabel | Deskripsi | Cara mendapat |
 |----------|-----------|---------------|
 | `TMDB_TOKEN` | TMDB API Read Access Token (Bearer) | [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) |
 | `SUPABASE_URL` | URL proyek Supabase | Dashboard → Settings → API |
 | `SUPABASE_ANON_KEY` | Anon (public) key Supabase | Dashboard → Settings → API |
+| `GOOGLE_WEB_CLIENT_ID` | OAuth 2.0 Client ID tipe **Web** | Google Cloud Console → Credentials |
 
-> ⚠️ **JANGAN** commit nilai asli ke repository.
-> **JANGAN** menggunakan `service_role` key di aplikasi.
+> ⚠️ **JANGAN** commit `.env.local` atau nilai asli ke repository.  
+> ⚠️ **JANGAN** menggunakan `service_role` key atau **Google Client Secret** di aplikasi maupun repository.
 
-### 3. Jalankan via CLI
+---
 
-```bash
-flutter run \
-  --dart-define=TMDB_TOKEN=<token> \
-  --dart-define=SUPABASE_URL=https://<project>.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=<anon_key>
-```
+## Setup Google Cloud & Supabase (Wajib untuk Google Sign-In)
 
-### 4. Jalankan via VS Code
-
-1. Buka `.vscode/launch.json`.
-2. Isi nilai `YOUR_*` dengan token asli (file ini **tidak** di-commit).
-3. Tekan **F5** atau pilih konfigurasi **"Popmates (dev)"**.
+1. **OAuth Consent Screen** (Google Cloud Console → *APIs & Services → OAuth consent screen*):
+   - Pilih **External**.
+   - Atur status ke **In production** agar teman/dosen dapat login langsung. Jika masih **Testing**, daftarkan email setiap penguji di *Test users*.
+2. **Client ID Web**:
+   - Buat OAuth 2.0 Client ID tipe **Web application**.
+   - Isi *Authorized redirect URI* dengan callback URL yang ditampilkan Supabase pada halaman provider Google (`https://<project-ref>.supabase.co/auth/v1/callback`).
+   - Catat **Client ID** untuk `GOOGLE_WEB_CLIENT_ID`. **Client Secret** hanya dimasukkan ke dashboard Supabase (JANGAN masukkan ke repo).
+3. **Client ID Android** (per SHA-1 laptop developer):
+   - Package name = `applicationId` di `android/app/build.gradle.kts`, yaitu `com.popmates.popmates`.
+   - Karena SHA-1 debug **berbeda di tiap laptop**, buat satu Android Client ID per SHA-1 developer:
+     - **Mac / Linux:**
+       ```bash
+       keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+       ```
+     - **Windows PowerShell:**
+       ```powershell
+       keytool -list -v -keystore $env:USERPROFILE\.android\debug.keystore -alias androiddebugkey -storepass android -keypass android
+       ```
+   - Salin nilai **SHA-1** ke form Android Client ID di Google Cloud.
+4. **Supabase Dashboard**:
+   - Buka **Authentication → Sign In / Providers → Google**.
+   - Aktifkan provider Google, isi **Client ID (Web)** dan **Client Secret**.
+   - Tambahkan Client ID Web (dan Android bila diminta) ke **Authorized Client IDs**.
+   - Aktifkan **"Skip nonce check"** hanya jika muncul error nonce saat login.
+   - Jalankan seluruh migrasi SQL di `supabase/migrations/` secara berurutan di *SQL Editor* (lihat [supabase/README.md](supabase/README.md)).
+5. **`.env.local` & Menjalankan Aplikasi**:
+   - Salin `.env.example` menjadi `.env.local` (sudah di-ignore oleh git) dan isi nilainya.
+   - **Contoh di Mac / Linux:**
+     ```bash
+     flutter run \
+       --dart-define=TMDB_TOKEN="your_tmdb_token" \
+       --dart-define=SUPABASE_URL="https://your-project.supabase.co" \
+       --dart-define=SUPABASE_ANON_KEY="your_anon_key" \
+       --dart-define=GOOGLE_WEB_CLIENT_ID="your_web_client_id.apps.googleusercontent.com"
+     ```
+   - **Contoh di Windows PowerShell:**
+     ```powershell
+     flutter run `
+       --dart-define=TMDB_TOKEN="your_tmdb_token" `
+       --dart-define=SUPABASE_URL="https://your-project.supabase.co" `
+       --dart-define=SUPABASE_ANON_KEY="your_anon_key" `
+       --dart-define=GOOGLE_WEB_CLIENT_ID="your_web_client_id.apps.googleusercontent.com"
+     ```
+   - Atau lewat VS Code: isi placeholder pada `.vscode/launch.json` lalu tekan **F5**.
+6. **Emulator Android**:
+   - Wajib memakai system image bertanda **Google Play** (Mac Apple Silicon: `arm64-v8a`; Windows: `x86_64`).
+   - Pastikan akun Google sudah ditambahkan di emulator melalui **Settings → Passwords & accounts**.
+   - Untuk menguji RLS dan fitur Group Plan, siapkan minimal **dua akun Google** yang berbeda.
 
 ---
 
@@ -61,7 +101,8 @@ flutter run \
 flutter build apk --release \
   --dart-define=TMDB_TOKEN=<token> \
   --dart-define=SUPABASE_URL=https://<project>.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=<anon_key>
+  --dart-define=SUPABASE_ANON_KEY=<anon_key> \
+  --dart-define=GOOGLE_WEB_CLIENT_ID=<web_client_id>
 ```
 
 APK output: `build/app/outputs/flutter-apk/app-release.apk`
@@ -71,54 +112,13 @@ APK output: `build/app/outputs/flutter-apk/app-release.apk`
 ## Menjalankan Test
 
 ```bash
+flutter analyze
 flutter test
 ```
 
 ---
 
-## Setup Supabase
-
-1. Buat proyek baru di [supabase.com](https://supabase.com).
-2. Aktifkan ekstensi **pg_cron** di *Database → Extensions*.
-3. Jalankan migration SQL dari `supabase/migrations/` di *SQL Editor* secara berurutan.
-4. Di *Authentication → Email Templates*, ubah template **Reset Password** agar memuat `{{ .Token }}` (kode OTP 6 digit).
-5. Aktifkan **Confirm email** di *Authentication → Providers → Email*.
-
----
-
 ## Atribusi
 
-Film dan rating dari **The Movie Database (TMDB)**.
+Film dan rating dari **The Movie Database (TMDB)**.  
 *This product uses the TMDB API but is not endorsed or certified by TMDB.*
-
----
-
-## Struktur Proyek
-
-```
-lib/
-  main.dart          Entry point; init Supabase
-  app.dart           MaterialApp.router + go_router
-  core/
-    config.dart      --dart-define constants
-    router.dart      go_router routes + redirect guard
-    validators.dart  Username / password / email validation
-    date_utils.dart  UTC ↔ local conversion helpers
-    result/          Result<T> monad (Ok / Err)
-    theme/           AppColors, AppTheme, AppThemeExtension
-  data/
-    models/          Dart models (Movie, Plan, TicketCard, …)
-    tmdb/            TMDB API repository
-    supabase/        Supabase repositories (auth, bucket, plan, …)
-  providers/         ChangeNotifier providers (one per domain)
-  ui/
-    widgets/         Shared widgets (PillButton, PillField, …)
-    screens/         One folder per screen
-supabase/
-  migrations/        Ordered .sql files (run in Supabase SQL Editor)
-test/                Unit + widget tests
-docs/
-  SRS.md             Software Requirements Specification
-  DECISIONS.md       Design decisions log
-  CHECKLIST.md       FR/NFR traceability table
-```

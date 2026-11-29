@@ -157,6 +157,15 @@ class TicketProvider extends ChangeNotifier {
     _pollTimer = null;
   }
 
+  /// Clears user-specific state and stops realtime listeners on logout.
+  void reset() {
+    stopRealtimeSubscription();
+    _tickets = [];
+    _isLoading = false;
+    _error = null;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     stopRealtimeSubscription();

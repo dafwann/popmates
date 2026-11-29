@@ -63,4 +63,12 @@ class BucketProvider extends ChangeNotifier {
   bool containsMovie(int movieId) {
     return _items.any((item) => item.movieId == movieId);
   }
+
+  /// Clears user-specific state on logout.
+  void reset() {
+    _items = [];
+    _isLoading = false;
+    _errorMessage = null;
+    notifyListeners();
+  }
 }

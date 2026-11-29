@@ -126,4 +126,12 @@ class MovieDetailsProvider extends ChangeNotifier {
     _isInBucket = inBucket;
     notifyListeners();
   }
+
+  /// Clears user-specific bucket/review flags on logout.
+  void reset() {
+    _isInBucket = false;
+    _hasReviewed = false;
+    _saveError = null;
+    notifyListeners();
+  }
 }

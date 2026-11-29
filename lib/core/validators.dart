@@ -1,21 +1,49 @@
-/// Validation helpers for Popmates.
-/// Rules from SRS FR-01 and FR-03:
+/// Validation and username-suggestion helpers for Popmates.
+/// Rules from SRS v2.1 FR-02 & FR-39:
 ///   username : 3-15 chars, [a-z0-9] only (auto-lowercased before validation)
-///   password : min 6 chars
-///   email    : basic RFC-style check
 library;
+
+import 'dart:math';
+
+/// Pure function to suggest an initial username from a Google account email.
+/// SRS v2.1 FR-39:
+/// - takes local part before '@'
+/// - lowercases and strips non-[a-z0-9]
+/// - appends 'pop' if shorter than 3 chars
+/// - truncates to max 15 chars
+String suggestUsername(String email) {
+  var s = email
+      .split('@')
+      .first
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9]'), '');
+  if (s.length < 3) s = '${s}pop';
+  return s.length > 15 ? s.substring(0, 15) : s;
+}
+
+/// Appends 2 or 3 random digits to [base] while keeping total length <= 15.
+/// Uses digits only (no hyphen/underscore) so it satisfies ^[a-z0-9]{3,15}$.
+String suggestUsernameWithSuffix(String base, {Random? random}) {
+  final r = random ?? Random();
+  final digitsCount = 2 + r.nextInt(2); // 2 or 3 digits
+  final suffix = List.generate(digitsCount, (_) => r.nextInt(10)).join();
+  var cleanBase = base.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+  if (cleanBase.isEmpty) cleanBase = 'pop';
+  final maxBaseLen = 15 - suffix.length;
+  final trimmed =
+      cleanBase.length > maxBaseLen ? cleanBase.substring(0, maxBaseLen) : cleanBase;
+  final result = '$trimmed$suffix';
+  return result.length < 3 ? '${result}p' : result;
+}
 
 class Validators {
   Validators._();
 
   static final _usernameRe = RegExp(r'^[a-z0-9]{3,15}$');
-  static final _emailRe = RegExp(
-    r'^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$',
-  );
 
   // ── Username ───────────────────────────────────────────────────────────────
 
-  /// Normalises input to lowercase before validating (SRS FR-01).
+  /// Normalises input to lowercase and trims whitespace (SRS FR-02).
   static String normaliseUsername(String raw) => raw.toLowerCase().trim();
 
   /// Returns null when valid, error message when invalid.
@@ -24,28 +52,6 @@ class Validators {
     final v = normaliseUsername(raw);
     if (!_usernameRe.hasMatch(v)) {
       return 'Username 3–15 karakter, hanya huruf kecil & angka';
-    }
-    return null;
-  }
-
-  // ── Password ───────────────────────────────────────────────────────────────
-
-  /// Returns null when valid, error message when invalid.
-  static String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) return 'Password tidak boleh kosong';
-    if (value.length < 6) return 'Password minimal 6 karakter';
-    return null;
-  }
-
-  // ── Email ──────────────────────────────────────────────────────────────────
-
-  /// Returns null when valid, error message when invalid.
-  static String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Email tidak boleh kosong';
-    }
-    if (!_emailRe.hasMatch(value.trim())) {
-      return 'Format email tidak valid';
     }
     return null;
   }

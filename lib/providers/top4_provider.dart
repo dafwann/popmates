@@ -151,4 +151,15 @@ class Top4Provider extends ChangeNotifier {
       return false;
     }
   }
+
+  /// Clears user-specific state on logout.
+  void reset() {
+    _slots = List<Movie?>.filled(4, null);
+    _editSlots = List<Movie?>.filled(4, null);
+    _isLoading = false;
+    _isSaving = false;
+    _isEditMode = false;
+    _errorMessage = null;
+    notifyListeners();
+  }
 }

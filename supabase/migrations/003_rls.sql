@@ -60,7 +60,7 @@ create policy profiles_select on public.profiles
   using (id = auth.uid() or public.shares_plan(id));
 
 -- Tidak ada policy INSERT/UPDATE/DELETE langsung:
--- INSERT hanya melalui trigger handle_new_user (security definer)
+-- INSERT hanya melalui RPC create_profile (security definer)
 -- Username/profil tidak dapat diedit/dihapus oleh pengguna (SRS 2.6)
 
 -- ------------------------------------------------------------------------------

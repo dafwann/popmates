@@ -226,12 +226,25 @@
    - Menampilkan avatar inisial nama, username (`@username`), email, serta statistik `Watched` (jumlah tiket finished) dan `Reviews` (jumlah ulasan terkait plan).
    - Menampilkan slot Top 4 dengan tombol pintas "Edit" yang langsung mengarahkan ke tab Top 4.
    - Menampilkan bagian ACCOUNT DETAILS (Username dan Email).
-   - Tombol "Reset password" (mengarah ke alur OTP reset password).
    - Tombol "Log out" dengan dialog konfirmasi modal (frame 14d: *"Log out?"*, tombol "Stay" dan "Log out"), state loading (14e), dan penanganan error.
    - Menampilkan atribusi resmi TMDB di bagian paling bawah layar.
-   - Tidak menyertakan elemen di luar lingkup (Mates, bio, Notifications).
+   - Tidak menyertakan elemen di luar lingkup (Mates, bio, Notifications, Reset password).
 
 **Alasan:** Memenuhi seluruh spesifikasi SRS dan fidelity terhadap frame Figma Fase 7 secara konsisten dan teruji.
+
+---
+
+## KEPUTUSAN-026 | Revisi Fase 2 (SRS v2.1) | Autentikasi Google Sign-In Native & Layar Pilih Username
+
+**Keputusan:**
+1. **Google-Only Authentication (tanpa Email/Password, Register, Verifikasi Email, dan Reset Password):** Mengganti seluruh alur autentikasi versi 2.0 menjadi satu tombol *"Lanjut dengan Google"* di layar 01 Login.
+2. **Jalur Native (`google_sign_in` + `signInWithIdToken`), bukan Browser OAuth:** Menggunakan pemilih akun Android native melalui paket `google_sign_in` (`serverClientId` = `GOOGLE_WEB_CLIENT_ID`), lalu menukarkan ID token ke Supabase via `supabase.auth.signInWithIdToken(provider: OAuthProvider.google, ...)`. Tidak memakai `signInWithOAuth` berbasis browser agar tidak memerlukan konfigurasi deep link atau intent-filter.
+3. **Username Dipilih Sendiri saat Pertama Masuk (Opsi A):** Karena Google hanya menyediakan email dan nama sedangkan fitur Tag Mates memerlukan username unik (`^[a-z0-9]{3,15}$`), pengguna baru yang belum memiliki baris `profiles` diarahkan ke layar 02 Pilih username. Field awal diisi saran otomatis `suggestUsername(email)` (ditambah 2–3 angka acak bila sudah dipakai, tetap ≤ 15 karakter), dicek real-time dengan debounce 400 ms lewat `is_username_available`, dan disimpan melalui RPC `create_profile` (menggantikan trigger `handle_new_user` lama).
+4. **Menghindari Ketergantungan SMTP:** Dengan Google Sign-In, verifikasi email ditangani langsung oleh Google sehingga proyek tidak bergantung pada SMTP atau batas kirim email Supabase Auth, serta tidak perlu mengelola password Popmates maupun OTP reset password.
+5. **Penghapusan `SKIP_AUTH` & Reset State Logout:** Menghapus flag `SKIP_AUTH` sepenuhnya dari kode, launch config, dan dokumen; menambahkan layar splash sementara saat status sesi/profil belum diketahui; dan mereset seluruh provider user-specific saat logout agar data tidak bocor antar akun.
+
+**Alasan:** Memenuhi SRS v2.1 secara penuh, menyederhanakan alur onboarding pengguna, dan menghindari masalah reliabilitas/limit email SMTP pada Supabase Free Tier.
+
 
 
 

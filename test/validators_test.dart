@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:popmates/core/validators.dart';
 
@@ -14,7 +16,6 @@ void main() {
       expect(Validators.validateUsername('pop123'), isNull);
     });
     test('valid: uppercase input auto-lowercased before check', () {
-      // normaliseUsername converts to lowercase; then regex passes
       final normalised = Validators.normaliseUsername('POPMATES');
       expect(normalised, 'popmates');
       expect(Validators.validateUsername('POPMATES'), isNull);
@@ -56,45 +57,36 @@ void main() {
     });
   });
 
-  group('Validators.validatePassword', () {
-    test('valid: exactly 6 chars', () {
-      expect(Validators.validatePassword('abc123'), isNull);
+  group('suggestUsername (SRS v2.1 FR-39)', () {
+    test('pads short local part with pop', () {
+      expect(suggestUsername('a@gmail.com'), 'apop');
+      expect(suggestUsername('ab@gmail.com'), 'abpop');
+      expect(suggestUsername('..@gmail.com'), 'pop');
     });
-    test('valid: longer password', () {
-      expect(Validators.validatePassword('super\$ecurePass!'), isNull);
+
+    test('strips dots, plus, and symbols while keeping lowercase letters and digits', () {
+      expect(suggestUsername('John.Doe+film99@gmail.com'), 'johndoefilm99');
     });
-    test('invalid: 5 chars', () {
-      expect(Validators.validatePassword('12345'), isNotNull);
-    });
-    test('invalid: empty', () {
-      expect(Validators.validatePassword(''), isNotNull);
-    });
-    test('invalid: null', () {
-      expect(Validators.validatePassword(null), isNotNull);
+
+    test('truncates email local part longer than 15 chars', () {
+      final res = suggestUsername('verylongusernameexample@gmail.com');
+      expect(res, 'verylongusernam');
+      expect(res.length, 15);
+      expect(Validators.validateUsername(res), isNull);
     });
   });
 
-  group('Validators.validateEmail', () {
-    test('valid: basic email', () {
-      expect(Validators.validateEmail('user@example.com'), isNull);
-    });
-    test('valid: email with dots and plus', () {
-      expect(Validators.validateEmail('user.name+tag@domain.co.id'), isNull);
-    });
-    test('invalid: missing @', () {
-      expect(Validators.validateEmail('userexample.com'), isNotNull);
-    });
-    test('invalid: missing domain', () {
-      expect(Validators.validateEmail('user@'), isNotNull);
-    });
-    test('invalid: empty', () {
-      expect(Validators.validateEmail(''), isNotNull);
-    });
-    test('invalid: null', () {
-      expect(Validators.validateEmail(null), isNotNull);
-    });
-    test('invalid: no TLD', () {
-      expect(Validators.validateEmail('user@domain'), isNotNull);
+  group('suggestUsernameWithSuffix', () {
+    test('appends 2-3 digits and keeps total length <= 15 without hyphens', () {
+      final r = Random(42);
+      for (var i = 0; i < 20; i++) {
+        final suggested = suggestUsernameWithSuffix('abcdefghijklmno', random: r);
+        expect(suggested.length, lessThanOrEqualTo(15));
+        expect(suggested.length, greaterThanOrEqualTo(3));
+        expect(suggested.contains('-'), isFalse);
+        expect(suggested.contains('_'), isFalse);
+        expect(Validators.validateUsername(suggested), isNull);
+      }
     });
   });
 }

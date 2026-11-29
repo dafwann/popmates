@@ -1,18 +1,19 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'config.dart';
 import '../data/models/movie.dart';
 import '../data/models/review.dart';
+import '../providers/auth_provider.dart';
 import '../providers/ticket_provider.dart';
 import '../ui/screens/bucket/bucket_screen.dart';
 import '../ui/screens/create_plan/create_plan_screen.dart';
+import '../ui/screens/login/login_screen.dart';
 import '../ui/screens/mates_review/mates_review_screen.dart';
 import '../ui/screens/movie_details/movie_details_screen.dart';
 import '../ui/screens/now_popping/now_popping_screen.dart';
 import '../ui/screens/now_popping/see_all_screen.dart';
-import '../ui/screens/placeholder_screen.dart';
+import '../ui/screens/pilih_username/pilih_username_screen.dart';
 import '../ui/screens/pop_pass/pop_pass_screen.dart';
 import '../ui/screens/pop_schedule/pop_schedule_screen.dart';
 import '../ui/screens/profile/profile_screen.dart';
@@ -20,15 +21,16 @@ import '../ui/screens/search/search_screen.dart';
 import '../ui/screens/ticket_box/ticket_box_screen.dart';
 import '../ui/screens/write_review/write_review_screen.dart';
 import '../ui/widgets/main_shell.dart';
+import 'theme/app_colors.dart';
 
 // ─── Route names (used for named navigation) ─────────────────────────────────
 
 class Routes {
   Routes._();
 
+  static const splash = '/splash';
   static const login = '/login';
-  static const register = '/register';
-  static const resetPassword = '/reset-password';
+  static const pilihUsername = '/pilih-username';
 
   static const popping = '/popping';
   static const seeAll = '/popping/see-all';
@@ -51,45 +53,70 @@ class Routes {
   static const matesReview = '/review/mates';
 }
 
+// ─── Pure redirect helper (unit-testable) ────────────────────────────────────
+
+/// Determines navigation redirect target from [status] and [matchedLocation].
+///
+/// SRS v2.1 FR-04:
+/// - initializing   -> `/splash` (prevents screen flicker)
+/// - unauthenticated -> `/login`
+/// - needsUsername  -> `/pilih-username`
+/// - authenticated  -> `/popping` when leaving auth/splash screens
+String? computeAuthRedirect({
+  required AuthStatus status,
+  required String matchedLocation,
+}) {
+  switch (status) {
+    case AuthStatus.initializing:
+      return matchedLocation == Routes.splash ? null : Routes.splash;
+    case AuthStatus.unauthenticated:
+      return matchedLocation == Routes.login ? null : Routes.login;
+    case AuthStatus.needsUsername:
+      return matchedLocation == Routes.pilihUsername
+          ? null
+          : Routes.pilihUsername;
+    case AuthStatus.authenticated:
+      if (matchedLocation == Routes.splash ||
+          matchedLocation == Routes.login ||
+          matchedLocation == Routes.pilihUsername) {
+        return Routes.popping;
+      }
+      return null;
+  }
+}
+
 // ─── Router ───────────────────────────────────────────────────────────────────
 
-GoRouter buildRouter() {
+GoRouter buildRouter({
+  AuthProvider? authProvider,
+  String? initialLocation,
+}) {
   return GoRouter(
-    initialLocation: AppConfig.isAuthBypassed ? Routes.popping : Routes.login,
+    initialLocation: initialLocation ?? Routes.splash,
+    refreshListenable: authProvider,
     debugLogDiagnostics: false,
     redirect: (context, state) {
-      if (AppConfig.isAuthBypassed) return null;
-
-      bool loggedIn = false;
-      try {
-        final session = Supabase.instance.client.auth.currentSession;
-        loggedIn = session != null;
-      } catch (_) {
-        loggedIn = false;
-      }
-
-      final loggingIn = state.matchedLocation == Routes.login ||
-          state.matchedLocation == Routes.register ||
-          state.matchedLocation == Routes.resetPassword;
-
-      if (!loggedIn && !loggingIn) return Routes.login;
-      if (loggedIn && loggingIn) return Routes.popping;
-      return null;
+      final status = authProvider?.status ?? AuthStatus.unauthenticated;
+      return computeAuthRedirect(
+        status: status,
+        matchedLocation: state.matchedLocation,
+      );
     },
     routes: [
+      // ── Splash (while session/profile status is initializing) ─────────────
+      GoRoute(
+        path: Routes.splash,
+        builder: (_, __) => const _AuthSplashScreen(),
+      ),
+
       // ── Auth screens (no shell) ──────────────────────────────────────────
       GoRoute(
         path: Routes.login,
-        builder: (_, __) => const PlaceholderScreen(title: '01 Login'),
+        builder: (_, __) => const LoginScreen(),
       ),
       GoRoute(
-        path: Routes.register,
-        builder: (_, __) => const PlaceholderScreen(title: '02 Register'),
-      ),
-      GoRoute(
-        path: Routes.resetPassword,
-        builder: (_, __) =>
-            const PlaceholderScreen(title: 'Reset Password'),
+        path: Routes.pilihUsername,
+        builder: (_, __) => const PilihUsernameScreen(),
       ),
 
       // ── Main shell with 5-tab bottom nav ────────────────────────────────
@@ -220,4 +247,39 @@ GoRouter buildRouter() {
       ),
     ],
   );
+}
+
+class _AuthSplashScreen extends StatelessWidget {
+  const _AuthSplashScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: AppColors.background,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'Popmates',
+              style: TextStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
+            ),
+            SizedBox(height: 16),
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: AppColors.red,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

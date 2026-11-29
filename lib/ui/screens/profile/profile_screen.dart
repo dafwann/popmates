@@ -7,24 +7,29 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/movie.dart';
+import '../../../providers/auth_provider.dart';
+import '../../../providers/bucket_provider.dart';
+import '../../../providers/create_plan_provider.dart';
+import '../../../providers/movie_details_provider.dart';
 import '../../../providers/profile_provider.dart';
+import '../../../providers/review_provider.dart';
+import '../../../providers/ticket_provider.dart';
 import '../../../providers/top4_provider.dart';
 import '../../widgets/error_retry.dart';
 import '../../widgets/pill_button.dart';
 
-/// Screen 14 Profile (Frames 14a-14g).
+/// Screen 14 Profile (Frames 14a-14g, SRS v2.1 Table 5 & FR-35).
 ///
 /// Features:
 /// - Avatar circle with username initial.
-/// - Username and email.
+/// - Username (from `profiles`) and email (from auth session).
 /// - Stats row: Watched (finished tickets count) and Reviews (plan reviews count).
 /// - Top 4 row with poster slots and "Edit" button (navigates to Top 4 tab in Bucket).
 /// - ACCOUNT DETAILS card: Username and Email.
-/// - Reset password outline button (navigates to 2-step OTP with email pre-filled).
-/// - Log out button: confirmation dialog (14d) -> loading (14e) -> redirect to Login.
+/// - Log out button: confirmation dialog (14d) -> loading (14e) -> reset providers & redirect to Login.
 /// - TMDB attribution notice at the bottom.
 /// - Error state (14g) and Skeleton loading (14c).
-/// - NO Mates, name, bio, or Notifications (as specified in SRS).
+/// - NO Reset password, Mates, name, bio, or Notifications (SRS v2.1 Table 5).
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -114,13 +119,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (!mounted) return;
     if (shouldLogOut == true) {
-      final router = GoRouter.of(context);
+      final router = GoRouter.maybeOf(context);
       final messenger = ScaffoldMessenger.of(context);
+      final authProvider = context.read<AuthProvider?>();
       final profileProvider = context.read<ProfileProvider>();
-      final success = await profileProvider.signOut();
+      final bucketProvider = context.read<BucketProvider?>();
+      final top4Provider = context.read<Top4Provider?>();
+      final createPlanProvider = context.read<CreatePlanProvider?>();
+      final ticketProvider = context.read<TicketProvider?>();
+      final reviewProvider = context.read<ReviewProvider?>();
+      final movieDetailsProvider = context.read<MovieDetailsProvider?>();
+
+      bool success = true;
+      try {
+        if (authProvider != null) {
+          await authProvider.signOut();
+        } else {
+          success = await profileProvider.signOut();
+        }
+      } catch (_) {
+        success = false;
+      }
+
       if (!mounted) return;
       if (success) {
-        router.go(Routes.login);
+        bucketProvider?.reset();
+        top4Provider?.reset();
+        createPlanProvider?.reset();
+        ticketProvider?.reset();
+        reviewProvider?.reset();
+        movieDetailsProvider?.reset();
+        profileProvider.reset();
+        router?.go(Routes.login);
       } else {
         messenger.showSnackBar(
           const SnackBar(
@@ -161,9 +191,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     }
 
-    final profile = profileProvider.profile;
-    final username = profile?.username ?? 'user';
-    final email = profile?.email ?? 'user@mail.com';
+    final authProvider = context.watch<AuthProvider?>();
+    final profile = profileProvider.profile ?? authProvider?.profile;
+    final username = profile?.username ?? authProvider?.currentUsername ?? 'user';
+    final email = authProvider?.currentUserEmail ?? profile?.email ?? '-';
     final initial = username.isNotEmpty ? username[0].toUpperCase() : 'U';
     final watched = profileProvider.watchedCount;
     final reviews = profileProvider.reviewsCount;
@@ -371,22 +402,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // 5. Reset password button (outline)
-                PillButton(
-                  label: 'Reset password',
-                  isOutlined: true,
-                  height: 48,
-                  fontSize: 14,
-                  onPressed: () {
-                    context.push(
-                      Routes.resetPassword,
-                      extra: {'email': email},
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-
-                // 6. Log out button
+                // 5. Log out button
                 InkWell(
                   onTap: () => _confirmLogOut(username),
                   borderRadius: BorderRadius.circular(24),
