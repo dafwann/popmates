@@ -43,15 +43,25 @@ class Validators {
 
   // ── Username ───────────────────────────────────────────────────────────────
 
-  /// Normalises input to lowercase and trims whitespace (SRS FR-02).
+  /// Normalises input to lowercase and trims surrounding whitespace (SRS FR-02).
   static String normaliseUsername(String raw) => raw.toLowerCase().trim();
 
+  /// Strips all whitespace and lowercases input for username fields.
+  static String sanitizeUsernameInput(String raw) =>
+      raw.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+
   /// Returns null when valid, error message when invalid.
+  /// Rejects empty/whitespace-only values and any leading, trailing, or internal spaces.
   static String? validateUsername(String? raw) {
-    if (raw == null || raw.isEmpty) return 'Username tidak boleh kosong';
-    final v = normaliseUsername(raw);
+    if (raw == null || raw.trim().isEmpty) {
+      return 'Username cannot be empty';
+    }
+    if (RegExp(r'\s').hasMatch(raw)) {
+      return 'Username cannot contain spaces';
+    }
+    final v = raw.toLowerCase();
     if (!_usernameRe.hasMatch(v)) {
-      return 'Username 3–15 karakter, hanya huruf kecil & angka';
+      return 'Username must be 3–15 characters (a–z, 0–9 only)';
     }
     return null;
   }

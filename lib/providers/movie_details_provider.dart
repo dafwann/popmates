@@ -88,7 +88,7 @@ class MovieDetailsProvider extends ChangeNotifier {
     try {
       if (onSave != null) {
         final ok = await onSave(_details!.toMovie());
-        if (!ok) throw Exception('Gagal menyimpan ke Bucket');
+        if (!ok) throw Exception('Failed to save to Bucket');
       } else if (_bucketRepository != null) {
         await _bucketRepository.addToBucket(_details!.toMovie());
       } else {
@@ -101,7 +101,7 @@ class MovieDetailsProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      _saveError = 'Gagal menyimpan. Coba lagi.';
+      _saveError = 'Failed to save. Please try again.';
       _isSavingPlanToWatch = false;
       notifyListeners();
       return false;

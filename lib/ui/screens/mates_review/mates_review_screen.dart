@@ -181,9 +181,9 @@ class _MatesReviewScreenState extends State<MatesReviewScreen> {
   }
 
   Widget _buildMovieHeader(Movie? movie) {
-    final title = movie?.title ?? 'Interstellar';
+    final title = movie?.title ?? 'Movie';
     final subtitle = widget.subtitle ??
-        (widget.isGroup ? 'Sun, Nov 29 · Cineplex Central' : 'Solo plan');
+        (widget.isGroup ? 'Group plan' : 'Solo plan');
     final posterUrl = movie?.posterUrl;
 
     return Row(
@@ -488,7 +488,7 @@ class _MatesReviewScreenState extends State<MatesReviewScreen> {
             ),
           ),
           const Text(
-            'Belum menulis review',
+            'Haven\'t written a review yet',
             style: TextStyle(
               fontFamily: 'Bricolage Grotesque',
               fontSize: 12,

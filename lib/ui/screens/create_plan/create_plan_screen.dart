@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -113,7 +114,7 @@ class _CreatePlanScreenState extends State<CreatePlanScreen> {
     final provider = context.read<CreatePlanProvider>();
     final success = await provider.savePlan();
     if (success && mounted) {
-      context.go(Routes.schedule, extra: 'Plan tersimpan');
+      context.go(Routes.schedule, extra: 'Plan saved');
     }
   }
 
@@ -226,7 +227,7 @@ class _CreatePlanScreenState extends State<CreatePlanScreen> {
             ],
           ),
           const Text(
-            'Plan movie night',
+            'Plan Movie Time',
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
@@ -463,7 +464,7 @@ class _CreatePlanScreenState extends State<CreatePlanScreen> {
               SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Tanggal dan jam tidak boleh sudah lewat',
+                  'Date and time cannot be in the past',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -485,6 +486,9 @@ class _CreatePlanScreenState extends State<CreatePlanScreen> {
         PillField(
           controller: _mateController,
           hint: 'Type exact username',
+          inputFormatters: [
+            FilteringTextInputFormatter.deny(RegExp(r'\s')),
+          ],
           prefixIcon: const Icon(
             Icons.person_outline,
             color: AppColors.red,
@@ -522,7 +526,7 @@ class _CreatePlanScreenState extends State<CreatePlanScreen> {
         // Default helper text (08a, 08h)
         else if (provider.taggedMates.isEmpty && provider.mateQuery.isEmpty)
           const Text(
-            'Min. 1 mate. Ketik username lengkap, lalu tap hasilnya.',
+            'Min. 1 mate. Type exact username, then tap the result.',
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w500,
@@ -691,7 +695,7 @@ class _CreatePlanScreenState extends State<CreatePlanScreen> {
           Text(
             provider.isGroup
                 ? 'Mates get a Pop Pass in their Ticket Box'
-                : 'Plan personal langsung Accepted',
+                : 'Personal plans are automatically accepted',
             style: const TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w500,

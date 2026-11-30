@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/movie.dart';
 import '../../../providers/movie_details_provider.dart';
 import '../../../providers/review_provider.dart';
+import '../../../providers/ticket_provider.dart';
 import '../../widgets/pill_button.dart';
 
 /// Screen 11 Write Review (Frames 11a-11g).
@@ -57,6 +58,9 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
     _reviewController.addListener(() {
       setState(() {});
     });
+    _focusNode.addListener(() {
+      setState(() {});
+    });
   }
 
   @override
@@ -93,6 +97,11 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
         if (_isWatchedBefore) {
           try {
             context.read<MovieDetailsProvider>().setReviewStatus(reviewed: true);
+          } catch (_) {}
+        } else {
+          // Refresh schedule/tickets so finished-unreviewed ticket is updated
+          try {
+            context.read<TicketProvider>().refresh();
           } catch (_) {}
         }
 
@@ -211,9 +220,9 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
   }
 
   Widget _buildMovieHeader(Movie? movie) {
-    final title = movie?.title ?? 'Interstellar';
+    final title = movie?.title ?? 'Movie';
     final subtitle = widget.subtitle ??
-        (_isWatchedBefore ? 'Watched before' : 'Sun, Nov 29 · Cineplex Central');
+        (_isWatchedBefore ? 'Watched before' : 'Movie plan');
     final posterUrl = movie?.posterUrl;
 
     return Row(
@@ -311,7 +320,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
 
         // Rating feedback text
         Text(
-          _rating > 0 ? '$_rating / 10' : 'Tap bintang untuk menilai (1–10)',
+          _rating > 0 ? '$_rating / 10' : 'Tap a star to rate (1–10)',
           style: TextStyle(
             fontFamily: 'Bricolage Grotesque',
             fontSize: _rating > 0 ? 16 : 13,
@@ -346,6 +355,10 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
           decoration: BoxDecoration(
             color: AppColors.warmGray,
             borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: _focusNode.hasFocus ? AppColors.red : AppColors.line,
+              width: _focusNode.hasFocus ? 1.5 : 1.0,
+            ),
           ),
           child: Column(
             children: [
@@ -369,7 +382,11 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                       color: AppColors.muted,
                     ),
                     counterText: '',
+                    filled: false,
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
                   ),
@@ -398,11 +415,11 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
     final String infoText;
     if (_isGroup) {
       infoText =
-          'Peserta ditentukan otomatis: mates yang Accepted pada plan ini bisa melihat review-mu.';
+          'Participants are set automatically: mates who accepted this plan can see your review.';
     } else if (_isSoloPlan) {
-      infoText = 'Review ini bersifat privat untuk diri sendiri (Solo plan).';
+      infoText = 'This review is private to you (Solo plan).';
     } else {
-      infoText = 'Review mandiri (Watched before) bersifat pribadi.';
+      infoText = 'Standalone review (Watched before) is private to you.';
     }
 
     return Container(
@@ -458,7 +475,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
           ),
           const SizedBox(height: 10),
           const Text(
-            'Review tidak dapat diedit atau dihapus setelah diposting',
+            'Reviews cannot be edited or deleted after posting',
             style: TextStyle(
               fontFamily: 'Bricolage Grotesque',
               fontSize: 11,

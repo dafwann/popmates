@@ -92,7 +92,10 @@ class _PopmatesAppState extends State<PopmatesApp> {
       bucketRepository: _bucketRepository,
       reviewRepository: _reviewRepository,
     );
-    _bucketProvider = BucketProvider(bucketRepository: _bucketRepository);
+    _bucketProvider = BucketProvider(
+      bucketRepository: _bucketRepository,
+      tmdbRepository: _tmdbRepository,
+    );
     _top4Provider = Top4Provider(top4Repository: _top4Repository);
     _createPlanProvider = CreatePlanProvider(planRepository: _planRepository);
     _ticketProvider = TicketProvider(ticketRepository: _ticketRepository);

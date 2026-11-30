@@ -51,7 +51,7 @@ class ProfileProvider extends ChangeNotifier {
       _reviewsCount = stats.reviews;
       _error = null;
     } catch (e) {
-      _error = 'Gagal memuat profil. Silakan coba lagi.';
+      _error = 'Failed to load profile. Please try again.';
       debugPrint('ProfileProvider.refreshProfile error: $e');
     } finally {
       _isLoading = false;

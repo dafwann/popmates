@@ -70,6 +70,11 @@ class PillButton extends StatelessWidget {
         ),
       );
     }
-    return Text(label);
+    return Text(
+      label,
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
   }
 }

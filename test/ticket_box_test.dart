@@ -188,7 +188,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Belum ada tiket All'), findsOneWidget);
+      expect(find.text('No All tickets yet'), findsOneWidget);
     });
 
     testWidgets('Accepting an invitation triggers RPC and shows success snackbar',
@@ -207,7 +207,7 @@ void main() {
       await tester.tap(find.text('Accept').first);
       await tester.pumpAndSettle();
 
-      expect(find.text('Undangan diterima!'), findsOneWidget);
+      expect(find.text('Invitation accepted!'), findsOneWidget);
     });
 
     testWidgets('Accepting expired invite displays error toast (09k)',

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../data/models/movie.dart';
 import '../data/models/review.dart';
+import '../data/models/ticket_card.dart';
 import '../providers/auth_provider.dart';
 import '../providers/ticket_provider.dart';
 import '../ui/screens/bucket/bucket_screen.dart';
@@ -219,6 +220,24 @@ GoRouter buildRouter({
       GoRoute(
         path: Routes.writeReview,
         builder: (context, state) {
+          if (state.extra is TicketCard) {
+            final ticket = state.extra as TicketCard;
+            final movie = Movie(
+              id: ticket.movieId,
+              title: ticket.movieTitle,
+              posterPath: ticket.posterPath,
+              releaseDate: ticket.releaseDate,
+              voteAverage: 0.0,
+            );
+            return WriteReviewScreen(
+              movie: movie,
+              planId: ticket.planId,
+              planType: ticket.planType,
+              subtitle: ticket.location != null && ticket.location!.isNotEmpty
+                  ? '${ticket.movieTitle} · ${ticket.location}'
+                  : ticket.movieTitle,
+            );
+          }
           final extra = state.extra is Map<String, dynamic>
               ? state.extra as Map<String, dynamic>
               : null;

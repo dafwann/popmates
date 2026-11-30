@@ -6,6 +6,7 @@ import 'package:table_calendar/table_calendar.dart';
 import '../../../core/result/result.dart';
 import '../../../core/router.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../data/models/movie.dart';
 import '../../../data/models/ticket_card.dart';
 import '../../../providers/ticket_provider.dart';
 import '../../widgets/empty_state.dart';
@@ -113,7 +114,7 @@ class _PopScheduleScreenState extends State<PopScheduleScreen> {
     if (!mounted) return;
 
     result.fold(
-      (_) => _showSnackbar('Plan dibatalkan'),
+      (_) => _showSnackbar('Plan canceled'),
       (msg) => _showSnackbar(msg),
     );
   }
@@ -142,7 +143,24 @@ class _PopScheduleScreenState extends State<PopScheduleScreen> {
   // ─── Review navigation ────────────────────────────────────────────────
 
   void _onReview(BuildContext ctx, TicketCard ticket) {
-    ctx.push(Routes.writeReview, extra: ticket);
+    final movie = Movie(
+      id: ticket.movieId,
+      title: ticket.movieTitle,
+      posterPath: ticket.posterPath,
+      releaseDate: ticket.releaseDate,
+      voteAverage: 0.0,
+    );
+    ctx.push(
+      Routes.writeReview,
+      extra: {
+        'movie': movie,
+        'planId': ticket.planId,
+        'planType': ticket.planType,
+        'subtitle': ticket.location != null && ticket.location!.isNotEmpty
+            ? '${ticket.movieTitle} · ${ticket.location}'
+            : ticket.movieTitle,
+      },
+    );
   }
 
   // ─── Build ────────────────────────────────────────────────────────────
@@ -497,8 +515,8 @@ class _PopScheduleScreenState extends State<PopScheduleScreen> {
                   children: [
                     EmptyState(
                       icon: Icons.event_busy_outlined,
-                      message: 'Tidak ada plan',
-                      subtitle: 'Tidak ada plan pada tanggal ini.',
+                      message: 'No plans',
+                      subtitle: 'No plans on this date.',
                     ),
                   ],
                 )
@@ -507,9 +525,9 @@ class _PopScheduleScreenState extends State<PopScheduleScreen> {
                   children: [
                     const EmptyState(
                       icon: Icons.movie_filter_outlined,
-                      message: 'Belum ada plan',
+                      message: 'No plans yet',
                       subtitle:
-                          'Plan yang sudah Accepted dan film yang\nbelum di-review tampil di sini.',
+                          'Accepted plans and unreviewed finished\nmovies appear here.',
                     ),
                     const SizedBox(height: 20),
                     GestureDetector(
@@ -524,7 +542,7 @@ class _PopScheduleScreenState extends State<PopScheduleScreen> {
                         ),
                         alignment: Alignment.center,
                         child: const Text(
-                          'Plan movie night',
+                          'Plan Movie Time',
                           style: TextStyle(
                             fontFamily: 'BricolageGrotesque',
                             fontWeight: FontWeight.w700,
@@ -644,7 +662,7 @@ class _CancelDialog extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Plan $movieTitle akan dibatalkan.\nJika kamu host, batal untuk semua anggota.',
+              'Plan for $movieTitle will be canceled.\nIf you are the host, this cancels for all members.',
               style: const TextStyle(
                 fontFamily: 'BricolageGrotesque',
                 fontSize: 14,

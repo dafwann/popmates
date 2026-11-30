@@ -56,7 +56,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('NEW PLAN'), findsOneWidget);
-      expect(find.text('Plan movie night'), findsOneWidget);
+      expect(find.text('Plan Movie Time'), findsOneWidget);
       expect(find.text('MOVIE'), findsOneWidget);
       expect(find.text('Choose a movie'), findsOneWidget);
       expect(find.text('TYPE'), findsOneWidget);
@@ -86,7 +86,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('TAG MATES (USERNAME)'), findsNothing);
-      expect(find.text('Plan personal langsung Accepted'), findsOneWidget);
+      expect(find.text('Personal plans are automatically accepted'), findsOneWidget);
     });
 
     testWidgets('Group with movie, date, and time but no mate keeps Save plan disabled (08h)', (tester) async {

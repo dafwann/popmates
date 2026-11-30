@@ -200,7 +200,7 @@ class CreatePlanProvider extends ChangeNotifier {
     final myUsername = currentUsername?.toLowerCase();
     if (myUsername != null && myUsername.isNotEmpty && lower == myUsername) {
       _searchResult = null;
-      _mateError = 'Kamu tidak bisa menambahkan dirimu sendiri';
+      _mateError = 'You cannot add yourself';
       _isSearchingMate = false;
       notifyListeners();
       return;
@@ -209,7 +209,7 @@ class CreatePlanProvider extends ChangeNotifier {
     // Rule 2: Cannot add duplicate mate (08n)
     if (_taggedMates.any((m) => m.username.toLowerCase() == lower)) {
       _searchResult = null;
-      _mateError = '@$lower sudah ditambahkan';
+      _mateError = '@$lower is already added';
       _isSearchingMate = false;
       notifyListeners();
       return;
@@ -230,10 +230,10 @@ class CreatePlanProvider extends ChangeNotifier {
         // Double check against self ID if returned
         final myId = currentUserId;
         if (myId != null && profile.id == myId) {
-          _mateError = 'Kamu tidak bisa menambahkan dirimu sendiri';
+          _mateError = 'You cannot add yourself';
           _searchResult = null;
         } else if (_taggedMates.any((m) => m.id == profile.id)) {
-          _mateError = '@${profile.username} sudah ditambahkan';
+          _mateError = '@${profile.username} is already added';
           _searchResult = null;
         } else {
           // Exact match found (08j)
@@ -242,11 +242,11 @@ class CreatePlanProvider extends ChangeNotifier {
         }
       } else {
         // Username not found (08l)
-        _mateError = 'Username "$lower" tidak ditemukan';
+        _mateError = 'Username "$lower" not found';
         _searchResult = null;
       }
     } catch (_) {
-      _mateError = 'Gagal mencari username. Coba lagi.';
+      _mateError = 'Failed to search username. Please try again.';
       _searchResult = null;
     } finally {
       _isSearchingMate = false;

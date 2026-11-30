@@ -21,6 +21,7 @@ class TicketCardWidget extends StatelessWidget {
     super.key,
     required this.ticket,
     this.isScheduleContext = true,
+    this.isTicketBoxContext = false,
     this.isFinishLoading = false,
     this.onTap,
     this.onCancel,
@@ -35,6 +36,9 @@ class TicketCardWidget extends StatelessWidget {
 
   /// True when rendered in Pop Schedule, false in Ticket Box / Journal.
   final bool isScheduleContext;
+
+  /// True when rendered in Ticket Box (only Accept/Decline actions shown).
+  final bool isTicketBoxContext;
 
   /// True while finish RPC is in-flight (shows loading on Finish button).
   final bool isFinishLoading;
@@ -112,7 +116,11 @@ class TicketCardWidget extends StatelessWidget {
       reviewed: ticket.reviewed,
       now: DateTime.now().toUtc(),
       isScheduleContext: isScheduleContext,
+      isTicketBoxContext: isTicketBoxContext,
+      role: ticket.role,
     );
+    final showSeeReview =
+        !isTicketBoxContext && ticket.status == 'finished' && ticket.reviewed;
     final scheme = _scheme;
     final localStart = ticket.startAt.toLocal();
     final dateStr = _formatCardDate(localStart);
@@ -182,14 +190,14 @@ class TicketCardWidget extends StatelessWidget {
                         ),
                         if (ticket.location != null &&
                             ticket.location!.isNotEmpty) ...[
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           _IconRow(
                             icon: Icons.location_on_outlined,
                             label: ticket.location!,
                             color: scheme.subtext,
                           ),
                         ],
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 6),
                         // Meta: "GROUP · HOST ALEX" or "PERSONAL"
                         Text(
                           metaLine,
@@ -211,10 +219,10 @@ class TicketCardWidget extends StatelessWidget {
               if (actions.cancelEnabled ||
                   actions.finishVisible ||
                   actions.reviewVisible ||
-                  (ticket.status == 'finished' && ticket.reviewed) ||
+                  showSeeReview ||
                   actions.acceptDeclineVisible) ...[
                 const SizedBox(height: 12),
-                _buildButtons(actions, scheme),
+                _buildButtons(actions, scheme, showSeeReview: showSeeReview),
               ],
             ],
           ),
@@ -223,17 +231,26 @@ class TicketCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildFinishedStars(int rating) {
+  Widget _buildFinishedRating(int rating) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: List.generate(10, (i) {
-        final filled = i < rating;
-        return Icon(
+      children: [
+        const Icon(
           Icons.star_rounded,
-          size: 11,
-          color: filled ? AppColors.butter : const Color(0xFFCFC8C2),
-        );
-      }),
+          size: 16,
+          color: AppColors.butter,
+        ),
+        const SizedBox(width: 4),
+        Text(
+          '$rating/10',
+          style: const TextStyle(
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppColors.butter,
+          ),
+        ),
+      ],
     );
   }
 
@@ -264,7 +281,11 @@ class TicketCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildButtons(TicketActions actions, _CardScheme scheme) {
+  Widget _buildButtons(
+    TicketActions actions,
+    _CardScheme scheme, {
+    required bool showSeeReview,
+  }) {
     final isFinished = ticket.status == 'finished';
 
     return Column(
@@ -312,8 +333,8 @@ class TicketCardWidget extends StatelessWidget {
                 textColor: Colors.white,
               ),
             ],
-            // See review (when finished & already reviewed, 06q)
-            if (isFinished && ticket.reviewed) ...[
+            // See review (when finished & already reviewed in Journal, 06q)
+            if (showSeeReview) ...[
               _FilledButton(
                 label: 'See review',
                 onTap: onSeeReview,
@@ -321,18 +342,8 @@ class TicketCardWidget extends StatelessWidget {
                 textColor: AppColors.red,
               ),
               if (ticket.userRating != null) ...[
-                const SizedBox(width: 8),
-                _buildFinishedStars(ticket.userRating!),
-                const SizedBox(width: 6),
-                Text(
-                  '${ticket.userRating}/10',
-                  style: const TextStyle(
-                    fontFamily: 'Bricolage Grotesque',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.butter,
-                  ),
-                ),
+                const SizedBox(width: 10),
+                _buildFinishedRating(ticket.userRating!),
               ],
             ],
             // Accept / Decline (Ticket Box context only)
@@ -357,7 +368,7 @@ class TicketCardWidget extends StatelessWidget {
         if (actions.finishHintVisible) ...[
           const SizedBox(height: 4),
           Text(
-            'Tersedia mulai jam tayang',
+            'Available at showtime',
             style: TextStyle(
               fontFamily: 'BricolageGrotesque',
               fontSize: 11,
@@ -371,15 +382,19 @@ class TicketCardWidget extends StatelessWidget {
   }
 
   String _buildMetaLine() {
+    if (ticket.planType == 'solo') {
+      return 'WATCHED BEFORE';
+    }
     final type = ticket.planType.toUpperCase();
     if (ticket.planType == 'personal') return type;
-    // group: show "GROUP · HOST <username>" using hostId as fallback
-    // For now we show plan type + role indicator. Full hostname needs join in view.
-    // The view has host_id but not host_username — we use a placeholder.
-    // DECISIONS.md: host label shows role since view lacks host username (KEPUTUSAN-021)
-    final roleLabel =
-        ticket.role == 'host' ? 'HOST (YOU)' : 'HOST ···';
-    return '$type · $roleLabel';
+    if (ticket.role == 'host') {
+      return '$type · HOST (YOU)';
+    }
+    final hostName = ticket.hostUsername?.trim();
+    if (hostName != null && hostName.isNotEmpty) {
+      return '$type · HOST ${hostName.toUpperCase()}';
+    }
+    return '$type · HOST';
   }
 
   String _formatCardDate(DateTime local) {

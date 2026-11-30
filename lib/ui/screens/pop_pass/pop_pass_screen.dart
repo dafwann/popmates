@@ -61,7 +61,7 @@ class _PopPassScreenState extends State<PopPassScreen> {
 
       if (details == null) {
         setState(() {
-          _error = 'Plan tidak ditemukan atau Anda tidak memiliki akses.';
+          _error = 'Plan not found or you do not have access.';
           _isLoading = false;
         });
       } else {
@@ -73,7 +73,7 @@ class _PopPassScreenState extends State<PopPassScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'Gagal memuat Pop Pass. Silakan coba lagi.';
+        _error = 'Failed to load Pop Pass. Please try again.';
         _isLoading = false;
       });
     }
@@ -99,8 +99,8 @@ class _PopPassScreenState extends State<PopPassScreen> {
           SnackBar(
             content: Text(
               accept
-                  ? 'Undangan berhasil diterima!'
-                  : 'Undangan berhasil ditolak.',
+                  ? 'Invitation accepted!'
+                  : 'Invitation declined.',
             ),
             backgroundColor: accept ? AppColors.green : AppColors.ink,
           ),
@@ -109,7 +109,7 @@ class _PopPassScreenState extends State<PopPassScreen> {
       } else {
         final errMsg = result is Err<void>
             ? result.message
-            : 'Gagal memproses undangan.';
+            : 'Failed to process invitation.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errMsg),
@@ -642,7 +642,7 @@ class _PopPassScreenState extends State<PopPassScreen> {
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 8),
         child: Text(
-          'Status ini final dan tidak dapat diubah',
+          'This status is final and cannot be changed',
           style: TextStyle(
             fontFamily: 'Bricolage Grotesque',
             fontSize: 11.5,

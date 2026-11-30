@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../providers/auth_provider.dart';
+import '../../widgets/popcorn_mascot.dart';
 
 /// Screen 01 Login (SRS v2.1 FR-01, FR-40; Table 5).
 ///
@@ -31,10 +32,10 @@ class LoginScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Popmates Mascot (matching Figma 01-Login)
-                  Center(
-                    child: CustomPaint(
-                      size: const Size(120, 148),
-                      painter: _PopcornMascotPainter(),
+                  const Center(
+                    child: PopcornMascot(
+                      width: 120,
+                      height: 148,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -65,7 +66,7 @@ class LoginScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Jadwalkan nonton film bareng temanmu\ndengan mudah dan seru.',
+                    'Plan movie time with your mates,\neasy and fun.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -149,7 +150,7 @@ class LoginScreen extends StatelessWidget {
                                   ),
                                   SizedBox(width: 12),
                                   Text(
-                                    'Menghubungkan ke Google...',
+                                    'Connecting to Google...',
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
@@ -194,7 +195,7 @@ class LoginScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 12),
                                   const Text(
-                                    'Lanjut dengan Google',
+                                    'Continue with Google',
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
@@ -214,157 +215,4 @@ class LoginScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _PopcornMascotPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final sx = size.width / 120;
-    final sy = size.height / 148;
-    canvas.scale(sx, sy);
-
-    // 1. Soft ground shadow beneath the bucket
-    final shadowPaint = Paint()
-      ..color = AppColors.ink.withValues(alpha: 0.08)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    canvas.drawOval(
-      const Rect.fromLTWH(26, 139, 68, 8),
-      shadowPaint,
-    );
-
-    // 2. Fluffy popcorn kernels (back layer -> front layer)
-    final kernelFill = Paint()
-      ..color = AppColors.cream
-      ..style = PaintingStyle.fill;
-    final kernelInnerGlow = Paint()
-      ..color = const Color(0xFFFFFBF2)
-      ..style = PaintingStyle.fill;
-    final kernelButterAccent = Paint()
-      ..color = AppColors.butter.withValues(alpha: 0.45)
-      ..style = PaintingStyle.fill;
-    final kernelStroke = Paint()
-      ..color = AppColors.butter
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-
-    final backKernels = [
-      (const Offset(34, 42), 16.0),
-      (const Offset(86, 42), 16.0),
-      (const Offset(60, 26), 19.0),
-    ];
-
-    for (final (center, radius) in backKernels) {
-      canvas.drawCircle(center, radius, kernelFill);
-      canvas.drawCircle(center, radius, kernelStroke);
-    }
-
-    final midKernels = [
-      (const Offset(24, 53), 14.5),
-      (const Offset(96, 53), 14.5),
-      (const Offset(45, 36), 16.5),
-      (const Offset(75, 36), 16.5),
-    ];
-
-    for (final (center, radius) in midKernels) {
-      canvas.drawCircle(center, radius, kernelFill);
-      canvas.drawCircle(
-        center + Offset(-radius * 0.22, -radius * 0.22),
-        radius * 0.55,
-        kernelInnerGlow,
-      );
-      canvas.drawCircle(center, radius, kernelStroke);
-    }
-
-    final frontKernels = [
-      (const Offset(42, 54), 15.0),
-      (const Offset(78, 54), 15.0),
-      (const Offset(60, 49), 17.0),
-    ];
-
-    for (final (center, radius) in frontKernels) {
-      canvas.drawCircle(center, radius, kernelFill);
-      canvas.drawCircle(
-        center + Offset(radius * 0.15, radius * 0.22),
-        radius * 0.48,
-        kernelButterAccent,
-      );
-      canvas.drawCircle(
-        center + Offset(-radius * 0.24, -radius * 0.24),
-        radius * 0.52,
-        kernelInnerGlow,
-      );
-      canvas.drawCircle(center, radius, kernelStroke);
-    }
-
-    // 3. Bucket body with rounded bottom corners
-    final bucketPath = Path()
-      ..moveTo(14, 62)
-      ..lineTo(106, 62)
-      ..lineTo(94, 132)
-      ..quadraticBezierTo(93, 141, 84, 141)
-      ..lineTo(36, 141)
-      ..quadraticBezierTo(27, 141, 26, 132)
-      ..close();
-
-    final bucketPaint = Paint()..color = AppColors.red;
-    canvas.drawPath(bucketPath, bucketPaint);
-
-    // Clip stripes cleanly inside the bucket silhouette
-    canvas.save();
-    canvas.clipPath(bucketPath);
-
-    final stripePaint = Paint()..color = Colors.white.withValues(alpha: 0.92);
-
-    // Symmetrical converging stripes matching bucket taper
-    final leftStripe = Path()
-      ..moveTo(29, 62)
-      ..lineTo(42, 62)
-      ..lineTo(46, 142)
-      ..lineTo(35, 142)
-      ..close();
-
-    final centerStripe = Path()
-      ..moveTo(53.5, 62)
-      ..lineTo(66.5, 62)
-      ..lineTo(65.5, 142)
-      ..lineTo(54.5, 142)
-      ..close();
-
-    final rightStripe = Path()
-      ..moveTo(78, 62)
-      ..lineTo(91, 62)
-      ..lineTo(85, 142)
-      ..lineTo(74, 142)
-      ..close();
-
-    canvas.drawPath(leftStripe, stripePaint);
-    canvas.drawPath(centerStripe, stripePaint);
-    canvas.drawPath(rightStripe, stripePaint);
-
-    // Subtle shadow right below the rim for depth
-    final rimShadowPaint = Paint()
-      ..color = const Color(0xFF9E1020).withValues(alpha: 0.28);
-    canvas.drawRect(const Rect.fromLTWH(10, 62, 100, 6), rimShadowPaint);
-
-    canvas.restore();
-
-    // 4. Rounded bucket rim at the top
-    final rimRect = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(10, 56, 100, 10),
-      const Radius.circular(5),
-    );
-    canvas.drawRRect(rimRect, Paint()..color = AppColors.red);
-
-    final rimHighlight = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(14, 57.5, 92, 2.2),
-      const Radius.circular(1.1),
-    );
-    canvas.drawRRect(
-      rimHighlight,
-      Paint()..color = Colors.white.withValues(alpha: 0.28),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -164,7 +164,7 @@ class AuthProvider extends ChangeNotifier {
           } catch (e) {
             debugPrint('AuthProvider.signInWithGoogle fetch profile error: $e');
             _loginError =
-                'Gagal memuat data profil. Periksa koneksi internetmu lalu coba lagi.';
+                'Failed to load profile data. Please check your internet connection and try again.';
             return false;
           }
         },
@@ -186,7 +186,7 @@ class AuthProvider extends ChangeNotifier {
     final base = suggestUsername(email);
 
     _usernameCheckState = UsernameCheckState.checking;
-    _usernameStatusMessage = 'Memeriksa ketersediaan...';
+    _usernameStatusMessage = 'Checking availability...';
     _saveUsernameError = null;
     _suggestedAlternative = null;
     notifyListeners();
@@ -194,7 +194,7 @@ class AuthProvider extends ChangeNotifier {
     final checkBase = await _repo.isUsernameAvailable(base);
     if (checkBase is Ok<bool> && checkBase.value) {
       _usernameCheckState = UsernameCheckState.available;
-      _usernameStatusMessage = 'Username tersedia';
+      _usernameStatusMessage = 'Username is available';
       notifyListeners();
       return base;
     }
@@ -205,7 +205,7 @@ class AuthProvider extends ChangeNotifier {
       final res = await _repo.isUsernameAvailable(candidate);
       if (res is Ok<bool> && res.value) {
         _usernameCheckState = UsernameCheckState.available;
-        _usernameStatusMessage = 'Username tersedia';
+        _usernameStatusMessage = 'Username is available';
         notifyListeners();
         return candidate;
       }
@@ -219,7 +219,7 @@ class AuthProvider extends ChangeNotifier {
     }
 
     _usernameCheckState = UsernameCheckState.taken;
-    _usernameStatusMessage = 'Username sudah dipakai';
+    _usernameStatusMessage = 'Username is already taken';
     notifyListeners();
     return candidate;
   }
@@ -230,21 +230,21 @@ class AuthProvider extends ChangeNotifier {
     _saveUsernameError = null;
     _suggestedAlternative = null;
 
+    final validationError = Validators.validateUsername(raw);
     final normalised = Validators.normaliseUsername(raw);
-    final validationError = Validators.validateUsername(normalised);
 
     if (validationError != null) {
       _checkRequestId++;
-      _usernameCheckState = normalised.isEmpty
+      _usernameCheckState = raw.trim().isEmpty
           ? UsernameCheckState.idle
           : UsernameCheckState.invalidFormat;
-      _usernameStatusMessage = normalised.isEmpty ? null : validationError;
+      _usernameStatusMessage = raw.trim().isEmpty ? null : validationError;
       notifyListeners();
       return;
     }
 
     _usernameCheckState = UsernameCheckState.checking;
-    _usernameStatusMessage = 'Memeriksa ketersediaan...';
+    _usernameStatusMessage = 'Checking availability...';
     notifyListeners();
 
     final reqId = ++_checkRequestId;
@@ -261,10 +261,10 @@ class AuthProvider extends ChangeNotifier {
       (available) {
         if (available) {
           _usernameCheckState = UsernameCheckState.available;
-          _usernameStatusMessage = 'Username tersedia';
+          _usernameStatusMessage = 'Username is available';
         } else {
           _usernameCheckState = UsernameCheckState.taken;
-          _usernameStatusMessage = 'Username sudah dipakai';
+          _usernameStatusMessage = 'Username is already taken';
         }
       },
       (err) {
@@ -277,8 +277,8 @@ class AuthProvider extends ChangeNotifier {
 
   /// Saves the chosen username via RPC `create_profile(p_username)` (FR-03).
   Future<bool> submitUsername(String raw) async {
+    final validationError = Validators.validateUsername(raw);
     final normalised = Validators.normaliseUsername(raw);
-    final validationError = Validators.validateUsername(normalised);
     if (validationError != null) {
       _usernameCheckState = UsernameCheckState.invalidFormat;
       _usernameStatusMessage = validationError;
@@ -305,9 +305,9 @@ class AuthProvider extends ChangeNotifier {
         (error) async {
           if (error == 'username_taken') {
             _usernameCheckState = UsernameCheckState.taken;
-            _usernameStatusMessage = 'Username sudah dipakai';
+            _usernameStatusMessage = 'Username is already taken';
             _saveUsernameError =
-                'Username sudah dipakai orang lain. Coba saran baru di bawah.';
+                'This username is already taken. Try the new suggestion below.';
             // Re-check / offer a new suggestion with 2-3 random digits
             final alt = suggestUsernameWithSuffix(normalised, random: _random);
             final altCheck = await _repo.isUsernameAvailable(alt);
@@ -318,9 +318,9 @@ class AuthProvider extends ChangeNotifier {
           } else if (error == 'invalid_username') {
             _usernameCheckState = UsernameCheckState.invalidFormat;
             _usernameStatusMessage =
-                'Username 3–15 karakter, hanya huruf kecil & angka';
+                'Username must be 3–15 characters (a–z, 0–9 only)';
             _saveUsernameError =
-                'Format username tidak valid. Gunakan 3–15 huruf kecil atau angka.';
+                'Invalid username format. Use 3–15 lowercase letters or numbers.';
           } else {
             _saveUsernameError = error;
           }

@@ -118,7 +118,7 @@ class _SeeAllScreenState extends State<SeeAllScreen> {
                   ),
                   SizedBox(width: 10),
                   Text(
-                    'Memuat halaman berikutnya…',
+                    'Loading more movies…',
                     style: TextStyle(fontSize: 13, color: AppColors.muted),
                   ),
                 ],

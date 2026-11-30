@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../core/router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/movie.dart';
 import '../../data/tmdb/genre_mapping.dart';
@@ -42,10 +44,11 @@ class MovieSearchPicker extends StatefulWidget {
   /// Helper to show this picker as a modal bottom sheet
   static Future<Movie?> showModal(
     BuildContext context, {
-    String title = 'Pilih Film',
+    String title = 'Choose a movie',
     int? selectedMovieId,
     List<int> excludedMovieIds = const [],
   }) {
+    var hasPopped = false;
     return showModalBottomSheet<Movie>(
       context: context,
       isScrollControlled: true,
@@ -62,7 +65,14 @@ class MovieSearchPicker extends StatefulWidget {
             isModal: true,
             selectedMovieId: selectedMovieId,
             excludedMovieIds: excludedMovieIds,
-            onSelect: (movie) => Navigator.of(ctx).pop(movie),
+            onSelect: (movie) {
+              if (hasPopped) return;
+              hasPopped = true;
+              final nav = Navigator.of(ctx);
+              if (nav.canPop()) {
+                nav.pop(movie);
+              }
+            },
           ),
         ),
       ),
@@ -208,7 +218,7 @@ class _MovieSearchPickerState extends State<MovieSearchPicker> {
 
     if (provider.error != null) {
       return ErrorRetry(
-        message: 'Gagal memuat film.\n${provider.error}',
+        message: 'Failed to load movies.\n${provider.error}',
         onRetry: () => provider.retry(),
       );
     }
@@ -217,7 +227,7 @@ class _MovieSearchPickerState extends State<MovieSearchPicker> {
       return const EmptyState(
         icon: Icons.search_rounded,
         message: 'Find your next movie',
-        subtitle: 'Ketik judul film, lalu saring dengan genre.',
+        subtitle: 'Type a movie title, then filter by genre.',
       );
     }
 
@@ -236,7 +246,7 @@ class _MovieSearchPickerState extends State<MovieSearchPicker> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Tidak ada hasil untuk "${provider.query}" di filter ${provider.currentFilter.label}.',
+                'No results for "${provider.query}" in ${provider.currentFilter.label}.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: AppColors.muted),
               ),
@@ -268,7 +278,7 @@ class _MovieSearchPickerState extends State<MovieSearchPicker> {
               ? const Padding(
                   padding: EdgeInsets.only(right: 8),
                   child: Text(
-                    'Sudah di Top 4',
+                    'Already in Top 4',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -291,7 +301,7 @@ class _MovieSearchPickerState extends State<MovieSearchPicker> {
                         children: const [
                           Icon(Icons.info_outline_rounded, color: Colors.white, size: 20),
                           SizedBox(width: 8),
-                          Text('Film sudah ada di Top 4'),
+                          Text('Movie is already in Top 4'),
                         ],
                       ),
                       backgroundColor: AppColors.brightRed,
@@ -307,9 +317,7 @@ class _MovieSearchPickerState extends State<MovieSearchPicker> {
                   if (widget.onSelect != null) {
                     widget.onSelect!(movie);
                   } else {
-                    Navigator.of(context).pushNamed(
-                      '/movie/${movie.id}',
-                    );
+                    context.push(Routes.movieDetailsPath(movie.id));
                   }
                 },
         );

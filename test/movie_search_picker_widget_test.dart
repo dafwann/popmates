@@ -87,7 +87,8 @@ void main() {
     expect(find.text('SciFi Movie'), findsOneWidget);
     expect(find.text('Animated Movie'), findsOneWidget);
 
-    // Tap Sci-Fi chip
+    // Tap Sci-Fi chip (scroll horizontally first if off-screen)
+    await tester.ensureVisible(find.text('Sci-Fi'));
     await tester.tap(find.text('Sci-Fi'));
     await tester.pumpAndSettle();
 

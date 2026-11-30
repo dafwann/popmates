@@ -42,7 +42,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
               Icon(Icons.check_rounded, color: Colors.white, size: 20),
               SizedBox(width: 10),
               Text(
-                'Ditambahkan ke Want to watch',
+                'Added to Want to watch',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -61,7 +61,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            provider.saveError ?? 'Gagal menyimpan. Coba lagi.',
+            provider.saveError ?? 'Failed to save. Please try again.',
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -118,7 +118,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       return Scaffold(
         appBar: AppBar(title: const Text('Movie Details')),
         body: ErrorRetry(
-          message: 'Detail film gagal dimuat.\n${provider.error}',
+          message: 'Failed to load movie details.\n${provider.error}',
           onRetry: () => provider.loadDetails(widget.movieId),
         ),
       );
@@ -254,7 +254,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  m.overview.isNotEmpty ? m.overview : 'Tidak ada sinopsis tersedia.',
+                  m.overview.isNotEmpty ? m.overview : 'No synopsis available.',
                   style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.ink,

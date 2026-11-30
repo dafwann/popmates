@@ -65,7 +65,7 @@ class AuthRepository {
   Future<Result<User>> signInWithGoogle() async {
     if (_googleSignIn == null && _effectiveWebClientId.isEmpty) {
       return const Err(
-        'Konfigurasi Google Sign-In belum lengkap (GOOGLE_WEB_CLIENT_ID kosong).',
+        'Google Sign-In configuration is incomplete (GOOGLE_WEB_CLIENT_ID is empty).',
       );
     }
 
@@ -74,7 +74,7 @@ class AuthRepository {
       final account = await googleSignIn.signIn();
       if (account == null) {
         return const Err(
-          'Pemilih akun dibatalkan. Pilih akun Google untuk melanjutkan.',
+          'Account picker was canceled. Choose a Google account to continue.',
         );
       }
 
@@ -82,7 +82,7 @@ class AuthRepository {
       final idToken = auth.idToken;
       if (idToken == null || idToken.isEmpty) {
         return const Err(
-          'Gagal memperoleh ID token dari Google. Pastikan konfigurasi Web Client ID sudah benar.',
+          'Failed to obtain ID token from Google. Check your Web Client ID configuration.',
         );
       }
 
@@ -95,7 +95,7 @@ class AuthRepository {
       final user = response.user;
       if (user == null) {
         return const Err(
-          'Akun ditolak atau gagal masuk ke Popmates. Silakan coba lagi.',
+          'Account rejected or failed to sign in to Popmates. Please try again.',
         );
       }
 
@@ -105,42 +105,42 @@ class AuthRepository {
       final code = e.code.toLowerCase();
       if (code.contains('cancel')) {
         return const Err(
-          'Pemilih akun dibatalkan. Pilih akun Google untuk melanjutkan.',
+          'Account picker was canceled. Choose a Google account to continue.',
         );
       }
       if (code.contains('network')) {
         return const Err(
-          'Gagal terhubung ke jaringan. Periksa koneksi internetmu lalu coba lagi.',
+          'Failed to connect to the network. Check your internet connection and try again.',
         );
       }
       return const Err(
-        'Gagal masuk dengan Google. Periksa akun Google di perangkat atau konfigurasi aplikasi.',
+        'Failed to sign in with Google. Check the Google account on your device or app configuration.',
       );
     } on AuthException catch (e) {
       debugPrint('AuthRepository.signInWithGoogle AuthException: ${e.message}');
       final msg = e.message.toLowerCase();
       if (msg.contains('network') || msg.contains('socket') || msg.contains('timeout')) {
         return const Err(
-          'Gagal terhubung ke jaringan. Periksa koneksi internetmu lalu coba lagi.',
+          'Failed to connect to the network. Check your internet connection and try again.',
         );
       }
       return const Err(
-        'Akun Google ditolak oleh server autentikasi. Silakan coba akun lain.',
+        'Google account was rejected by the authentication server. Please try another account.',
       );
     } on SocketException {
       return const Err(
-        'Tidak ada koneksi internet. Periksa jaringanmu lalu coba lagi.',
+        'No internet connection. Check your network and try again.',
       );
     } catch (e) {
       debugPrint('AuthRepository.signInWithGoogle error: $e');
       final lower = e.toString().toLowerCase();
       if (lower.contains('network') || lower.contains('socket') || lower.contains('host')) {
         return const Err(
-          'Gagal terhubung ke jaringan. Periksa koneksi internetmu lalu coba lagi.',
+          'Failed to connect to the network. Check your internet connection and try again.',
         );
       }
       return const Err(
-        'Login dengan Google gagal. Silakan coba lagi.',
+        'Google sign-in failed. Please try again.',
       );
     }
   }
@@ -179,7 +179,7 @@ class AuthRepository {
       return Ok(res == true);
     } catch (e) {
       debugPrint('AuthRepository.isUsernameAvailable error: $e');
-      return const Err('Gagal memeriksa ketersediaan username.');
+      return const Err('Failed to check username availability.');
     }
   }
 
@@ -188,7 +188,7 @@ class AuthRepository {
     final normalised = Validators.normaliseUsername(username);
     final user = currentUser;
     if (user == null) {
-      return const Err('Sesi tidak ditemukan. Silakan login kembali.');
+      return const Err('Session not found. Please sign in again.');
     }
 
     try {
@@ -216,7 +216,7 @@ class AuthRepository {
         return const Err('invalid_username');
       }
       debugPrint('AuthRepository.createProfile PostgrestException: ${e.message}');
-      return const Err('Gagal menyimpan profil. Silakan coba lagi.');
+      return const Err('Failed to save profile. Please try again.');
     } catch (e) {
       debugPrint('AuthRepository.createProfile error: $e');
       final lower = e.toString().toLowerCase();
@@ -226,7 +226,7 @@ class AuthRepository {
       if (lower.contains('invalid username')) {
         return const Err('invalid_username');
       }
-      return const Err('Gagal menyimpan profil. Periksa koneksi dan coba lagi.');
+      return const Err('Failed to save profile. Check your connection and try again.');
     }
   }
 

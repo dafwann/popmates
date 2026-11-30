@@ -58,7 +58,7 @@ class Top4Provider extends ChangeNotifier {
       _slots = newSlots;
       _isLoading = false;
     } catch (e) {
-      _errorMessage = 'Periksa koneksi internet lalu coba lagi.';
+      _errorMessage = 'Please check your internet connection and try again.';
       _isLoading = false;
     }
     notifyListeners();
@@ -145,7 +145,7 @@ class Top4Provider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      _errorMessage = 'Gagal menyimpan. Coba lagi.';
+      _errorMessage = 'Failed to save. Please try again.';
       _isSaving = false;
       notifyListeners();
       return false;

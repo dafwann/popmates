@@ -19,7 +19,12 @@ enum VibeChip {
   thrill('Thrill', [53, 27]),
   feel('Feel', [18, 10749]),
   wonder('Wonder', [14, 878, 12]),
-  chill('Chill', [10751, 16]);
+  chill('Chill', [10751, 16]),
+  mindBending('Mind-Bending', [878, 9648]),
+  romantic('Romantic', [10749, 18]),
+  nostalgic('Nostalgic', [36, 10402, 10751]),
+  adrenaline('Adrenaline', [28, 12, 53]),
+  cozy('Cozy', [16, 35, 10751]);
 
   const VibeChip(this.label, this.genreIds);
   final String label;
@@ -52,12 +57,23 @@ class VibeGenreHelper {
   }
 }
 
-/// Client-side search genre filter.
+/// Client-side search genre filter (official TMDB movie genre IDs).
 enum SearchGenreFilter {
   all('All', null),
-  sciFi('Sci-Fi', 878),
+  action('Action', 28),
+  adventure('Adventure', 12),
   animation('Animation', 16),
-  comedy('Comedy', 35);
+  comedy('Comedy', 35),
+  crime('Crime', 80),
+  documentary('Documentary', 99),
+  drama('Drama', 18),
+  family('Family', 10751),
+  fantasy('Fantasy', 14),
+  horror('Horror', 27),
+  mystery('Mystery', 9648),
+  romance('Romance', 10749),
+  sciFi('Sci-Fi', 878),
+  thriller('Thriller', 53);
 
   const SearchGenreFilter(this.label, this.genreId);
   final String label;

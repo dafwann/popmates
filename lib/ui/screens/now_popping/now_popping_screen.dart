@@ -9,6 +9,7 @@ import '../../../providers/discover_provider.dart';
 import '../../widgets/error_retry.dart';
 import '../../widgets/movie_card.dart';
 import '../../widgets/pill_button.dart';
+import '../../widgets/popcorn_mascot.dart';
 
 class NowPoppingScreen extends StatefulWidget {
   const NowPoppingScreen({super.key});
@@ -135,7 +136,7 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
 
                 const SizedBox(height: 20),
 
-                // ── 3. Banner "Plan movie night" (SRS FR-10) ────────────────
+                // ── 3. Banner "Plan Movie Time" (SRS FR-10) ────────────────
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Container(
@@ -155,36 +156,63 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(6),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.2),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Text(
+                                      'ADMIT · MATES',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  const Text(
+                                    'Big stories.\nBetter together.',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.15,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              child: const Text(
-                                'ADMIT · MATES',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.8,
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              width: 86,
+                              height: 86,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.16),
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: Transform.rotate(
+                                angle: 0.06,
+                                child: const PopcornMascot(
+                                  width: 58,
+                                  height: 70,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Big stories.\nBetter together.',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            height: 1.15,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                         SizedBox(
                           height: 42,
                           child: ElevatedButton(
@@ -192,12 +220,14 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
                               backgroundColor: Colors.white,
                               foregroundColor: AppColors.red,
                               shape: const StadiumBorder(),
-                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 20),
                               elevation: 0,
                             ),
-                            onPressed: () => context.push('/schedule/create-plan'),
+                            onPressed: () =>
+                                context.push('/schedule/create-plan'),
                             child: const Text(
-                              'Plan movie night',
+                              'Plan Movie Time',
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
@@ -361,7 +391,7 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
     if (movies.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        child: Text('Tidak ada film untuk kategori ini.'),
+        child: Text('No movies found for this category.'),
       );
     }
 
@@ -413,7 +443,7 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Biarkan kami memilih 1 film acak terbaik untuk ditonton malam ini.',
+              'Let us pick a random great movie for your movie time.',
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
             const SizedBox(height: 16),
@@ -433,7 +463,7 @@ class _NowPoppingScreenState extends State<NowPoppingScreen> {
               ),
               const SizedBox(height: 12),
               PillButton(
-                label: 'Acak lagi',
+                label: 'Shuffle again',
                 isOutlined: true,
                 onPressed: () => discover.loadCantDecide(),
               ),

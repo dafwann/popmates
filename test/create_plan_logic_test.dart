@@ -111,7 +111,7 @@ void main() {
       await provider.executeMateSearch('daffa');
 
       expect(provider.searchResult, isNull);
-      expect(provider.mateError, 'Kamu tidak bisa menambahkan dirimu sendiri');
+      expect(provider.mateError, 'You cannot add yourself');
     });
 
     test('Username not found sets error message (08l)', () async {
@@ -120,7 +120,7 @@ void main() {
       await provider.executeMateSearch('alexx');
 
       expect(provider.searchResult, isNull);
-      expect(provider.mateError, 'Username "alexx" tidak ditemukan');
+      expect(provider.mateError, 'Username "alexx" not found');
     });
 
     test('Exact match displays search result tile and tap adds chip (08j -> 08k)', () async {
@@ -151,7 +151,7 @@ void main() {
       await provider.executeMateSearch('alex');
 
       expect(provider.searchResult, isNull);
-      expect(provider.mateError, '@alex sudah ditambahkan');
+      expect(provider.mateError, '@alex is already added');
     });
 
     test('Mate chip can be removed (08k)', () async {

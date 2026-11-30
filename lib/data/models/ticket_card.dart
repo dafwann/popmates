@@ -24,6 +24,8 @@ class TicketCard {
     this.releaseDate,
     required this.reviewed,
     this.userRating,
+    this.hostUsername,
+    this.planCreatedAt,
   });
 
   final String planId;
@@ -68,6 +70,12 @@ class TicketCard {
   /// Optional user rating (1-10) for this finished ticket when reviewed.
   final int? userRating;
 
+  /// Username of the plan's host (populated from `plans` -> `profiles`).
+  final String? hostUsername;
+
+  /// UTC timestamp when the plan was created (`plans.created_at`).
+  final DateTime? planCreatedAt;
+
   TicketCard copyWith({
     String? planId,
     String? userId,
@@ -86,6 +94,8 @@ class TicketCard {
     String? releaseDate,
     bool? reviewed,
     int? userRating,
+    String? hostUsername,
+    DateTime? planCreatedAt,
   }) {
     return TicketCard(
       planId: planId ?? this.planId,
@@ -105,6 +115,8 @@ class TicketCard {
       releaseDate: releaseDate ?? this.releaseDate,
       reviewed: reviewed ?? this.reviewed,
       userRating: userRating ?? this.userRating,
+      hostUsername: hostUsername ?? this.hostUsername,
+      planCreatedAt: planCreatedAt ?? this.planCreatedAt,
     );
   }
 
@@ -131,6 +143,10 @@ class TicketCard {
       releaseDate: json['release_date'] as String?,
       reviewed: json['reviewed'] as bool? ?? false,
       userRating: json['user_rating'] as int? ?? json['rating'] as int?,
+      hostUsername: json['host_username'] as String?,
+      planCreatedAt: json['plan_created_at'] != null
+          ? DateTime.parse(json['plan_created_at'] as String).toUtc()
+          : null,
     );
   }
 

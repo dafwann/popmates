@@ -160,7 +160,7 @@ void main() {
       // Dialog is displayed (frame 14d)
       expect(find.text('Log out?'), findsOneWidget);
       expect(
-        find.text('Kamu akan keluar dari akun alex.\nSesi diakhiri dan kembali ke Login.'),
+        find.text('You will sign out of alex.\nYour session will end and return to Login.'),
         findsOneWidget,
       );
       expect(find.text('Stay'), findsOneWidget);

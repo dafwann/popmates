@@ -67,7 +67,7 @@ class PlanRepository {
     } on PostgrestException catch (e) {
       return Err(e.message, cause: e);
     } catch (e) {
-      return Err('Gagal menyimpan plan. Coba lagi.', cause: e);
+      return Err('Failed to save plan. Please try again.', cause: e);
     }
   }
 }

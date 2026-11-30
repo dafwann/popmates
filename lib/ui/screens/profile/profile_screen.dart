@@ -76,7 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Kamu akan keluar dari akun $username.\nSesi diakhiri dan kembali ke Login.',
+                  'You will sign out of $username.\nYour session will end and return to Login.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: 'Bricolage Grotesque',
@@ -154,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       } else {
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('Gagal logout. Silakan coba lagi.'),
+            content: Text('Failed to log out. Please try again.'),
             backgroundColor: AppColors.brightRed,
           ),
         );

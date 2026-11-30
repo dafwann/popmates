@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../core/result/result.dart';
@@ -92,18 +94,51 @@ class ReviewProvider extends ChangeNotifier {
         movie: movie,
       );
 
+      var succeeded = false;
       result.fold(
         (review) {
+          succeeded = true;
           _postError = null;
           // Prepend to current list if same plan
           if (planId != null && planId.isNotEmpty) {
             _matesReviews = [review, ..._matesReviews];
+          } else {
+            // Solo / Watched before review from Bucket/Movie Details:
+            // immediately reflect in Journal list as well.
+            final soloCard = TicketCard(
+              planId: 'solo_${review.id}',
+              userId: review.authorId,
+              role: 'host',
+              status: 'finished',
+              finishedAt: review.createdAt,
+              planType: 'solo',
+              startAt: review.createdAt,
+              location: 'Watched before',
+              hostId: review.authorId,
+              movieId: movie.id,
+              movieTitle: movie.title,
+              posterPath: movie.posterPath,
+              releaseDate: movie.releaseDate,
+              reviewed: true,
+              userRating: review.rating,
+            );
+            _journalTickets = [
+              soloCard,
+              ..._journalTickets.where(
+                (t) => !(t.planType == 'solo' && t.movieId == movie.id),
+              ),
+            ];
           }
         },
         (err) {
           _postError = err;
         },
       );
+
+      if (succeeded) {
+        // Refresh journal from backend so plan & solo reviews stay in sync
+        unawaited(refreshJournal());
+      }
 
       return result;
     } finally {
@@ -140,7 +175,7 @@ class ReviewProvider extends ChangeNotifier {
       }
       _matesError = null;
     } catch (e) {
-      _matesError = 'Gagal memuat review. Coba lagi.';
+      _matesError = 'Failed to load reviews. Please try again.';
       debugPrint('ReviewProvider.loadMatesReviews error: $e');
     } finally {
       _isLoadingMates = false;
@@ -158,7 +193,7 @@ class ReviewProvider extends ChangeNotifier {
       _journalTickets = await _repo.fetchJournalTickets();
       _journalError = null;
     } catch (e) {
-      _journalError = 'Gagal memuat Journal. Coba lagi.';
+      _journalError = 'Failed to load Journal. Please try again.';
       debugPrint('ReviewProvider.refreshJournal error: $e');
     } finally {
       _isLoadingJournal = false;

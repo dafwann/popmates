@@ -33,25 +33,57 @@ class TicketProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _error;
 
+  String? get _currentUserId {
+    try {
+      return _repo.client.auth.currentUser?.id;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// All raw ticket cards (not filtered). Consumers apply their own filter.
   List<TicketCard> get tickets => List.unmodifiable(_tickets);
+
+  /// Tickets visible in Ticket Box: strictly owned by current user, and never
+  /// includes a host's own plan as a pending invitation.
+  List<TicketCard> get ticketBoxTickets {
+    return filterForTicketBox<TicketCard>(
+      _tickets,
+      currentUserId: _currentUserId,
+      getUserId: (t) => t.userId,
+      getRole: (t) => t.role,
+      getStatus: (t) => t.status,
+    );
+  }
 
   bool get isLoading => _isLoading;
   String? get error => _error;
 
-  /// Count of tickets in 'pending' status for the current user.
-  int get pendingCount => _tickets.where((t) => t.status == 'pending').length;
+  /// Count of incoming pending invitations for the current user (excludes host).
+  int get pendingCount => ticketBoxTickets
+      .where((t) => t.status == 'pending' && t.role != 'host')
+      .length;
 
   // ─── Derived: schedule-visible tickets ───────────────────────────────────
 
-  /// Tickets visible in Pop Schedule: accepted + finished-unreviewed,
-  /// sorted by start_at ascending.
+  /// Tickets visible in Pop Schedule: accepted + finished-unreviewed for the
+  /// current user, ordered newest-created first.
   List<TicketCard> get scheduleTickets {
-    return filterForSchedule<TicketCard>(
-      _tickets,
+    final uid = _currentUserId;
+    final ownTickets = (uid != null && uid.isNotEmpty)
+        ? _tickets.where((t) => t.userId == uid).toList()
+        : _tickets;
+    final filtered = filterForSchedule<TicketCard>(
+      ownTickets,
       (t) => t.status,
       (t) => t.reviewed,
     );
+    filtered.sort((a, b) {
+      final aKey = a.planCreatedAt ?? a.startAt;
+      final bKey = b.planCreatedAt ?? b.startAt;
+      return bKey.compareTo(aKey);
+    });
+    return filtered;
   }
 
   // ─── Actions ─────────────────────────────────────────────────────────────
@@ -66,7 +98,7 @@ class TicketProvider extends ChangeNotifier {
       _tickets = await _repo.fetchTicketCards();
       _error = null;
     } catch (e) {
-      _error = 'Gagal memuat. Periksa koneksi internet lalu coba lagi.';
+      _error = 'Failed to load. Please check your internet connection and try again.';
       debugPrint('TicketProvider.refresh error: $e');
     } finally {
       _isLoading = false;

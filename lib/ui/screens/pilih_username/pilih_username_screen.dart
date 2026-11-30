@@ -107,7 +107,7 @@ class _PilihUsernameScreenState extends State<PilihUsernameScreen> {
                     const SizedBox(height: 20),
 
                     const Text(
-                      'Pilih username',
+                      'Choose username',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 28,
@@ -118,8 +118,8 @@ class _PilihUsernameScreenState extends State<PilihUsernameScreen> {
                     const SizedBox(height: 8),
                     Text(
                       email != null && email.isNotEmpty
-                          ? 'Masuk sebagai $email.\nUsername dipakai teman untuk men-tag kamu di plan.'
-                          : 'Username dipakai teman untuk men-tag kamu di plan.',
+                          ? 'Signed in as $email.\nMates use your username to tag you in plans.'
+                          : 'Mates use your username to tag you in plans.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 13,
@@ -139,6 +139,7 @@ class _PilihUsernameScreenState extends State<PilihUsernameScreen> {
                       enableSuggestions: false,
                       textInputAction: TextInputAction.done,
                       inputFormatters: [
+                        FilteringTextInputFormatter.deny(RegExp(r'\s')),
                         _LowercaseTextFormatter(),
                         LengthLimitingTextInputFormatter(15),
                       ],
@@ -215,7 +216,7 @@ class _PilihUsernameScreenState extends State<PilihUsernameScreen> {
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
-                        'Aturan: 3–15 karakter, satu kata, hanya huruf kecil dan angka (a–z, 0–9). Tidak bisa diubah nanti.',
+                        'Rules: 3–15 characters, one word, lowercase letters and numbers only (a–z, 0–9). Cannot be changed later.',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w400,
@@ -255,7 +256,7 @@ class _PilihUsernameScreenState extends State<PilihUsernameScreen> {
                               const SizedBox(height: 8),
                               ActionChip(
                                 label: Text(
-                                  'Pakai saran: ${auth.suggestedAlternative}',
+                                  'Use suggestion: ${auth.suggestedAlternative}',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -275,9 +276,9 @@ class _PilihUsernameScreenState extends State<PilihUsernameScreen> {
 
                     const SizedBox(height: 28),
 
-                    // Simpan CTA (disabled until valid AND available)
+                    // Save CTA (disabled until valid AND available)
                     PillButton(
-                      label: 'Simpan',
+                      label: 'Save',
                       isLoading: auth.isSavingUsername,
                       onPressed: auth.canSaveUsername ? _onSave : null,
                       color: AppColors.red,
@@ -293,7 +294,7 @@ class _PilihUsernameScreenState extends State<PilihUsernameScreen> {
                           ? null
                           : () => context.read<AuthProvider>().signOut(),
                       child: const Text(
-                        'Ganti akun Google',
+                        'Switch Google account',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,

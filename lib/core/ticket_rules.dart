@@ -65,7 +65,19 @@ TicketActions computeTicketActions({
   required bool reviewed,
   required DateTime now,
   required bool isScheduleContext,
+  bool isTicketBoxContext = false,
+  String role = 'mate',
 }) {
+  if (isTicketBoxContext) {
+    return TicketActions(
+      cancelEnabled: false,
+      finishEnabled: false,
+      finishHintVisible: false,
+      reviewVisible: false,
+      acceptDeclineVisible: status == 'pending' && role != 'host',
+    );
+  }
+
   switch (status) {
     case 'accepted':
       final canFinish = !now.isBefore(startAt); // now >= startAt
@@ -92,8 +104,8 @@ TicketActions computeTicketActions({
         finishEnabled: false,
         finishHintVisible: false,
         reviewVisible: false,
-        // Accept/Decline only in Ticket Box (6B). Never in Schedule.
-        acceptDeclineVisible: !isScheduleContext,
+        // Accept/Decline only in Ticket Box (6B) for invited mates. Never for Host or in Schedule.
+        acceptDeclineVisible: !isScheduleContext && role != 'host',
       );
 
     case 'declined':
@@ -101,6 +113,30 @@ TicketActions computeTicketActions({
     default:
       return const TicketActions();
   }
+}
+
+/// Filters tickets for Ticket Box display:
+/// - Only includes tickets belonging to [currentUserId] (when non-null/non-empty).
+/// - Excludes any 'pending' ticket where the user is the 'host' (host never receives
+///   an Accept/Decline invitation for their own plan).
+List<T> filterForTicketBox<T>(
+  List<T> tickets, {
+  required String? currentUserId,
+  required String Function(T) getUserId,
+  required String Function(T) getRole,
+  required String Function(T) getStatus,
+}) {
+  return tickets.where((t) {
+    if (currentUserId != null &&
+        currentUserId.isNotEmpty &&
+        getUserId(t) != currentUserId) {
+      return false;
+    }
+    if (getRole(t) == 'host' && getStatus(t) == 'pending') {
+      return false;
+    }
+    return true;
+  }).toList();
 }
 
 /// Filter a list of tickets for display in Pop Schedule.

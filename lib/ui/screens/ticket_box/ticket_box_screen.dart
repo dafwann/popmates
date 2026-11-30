@@ -54,7 +54,11 @@ class _TicketBoxScreenState extends State<TicketBoxScreen> {
       list = list.where((t) => t.status == status).toList();
     }
     final sorted = List<TicketCard>.from(list);
-    sorted.sort((a, b) => b.startAt.compareTo(a.startAt));
+    sorted.sort((a, b) {
+      final aKey = a.planCreatedAt ?? a.startAt;
+      final bKey = b.planCreatedAt ?? b.startAt;
+      return bKey.compareTo(aKey);
+    });
     return sorted;
   }
 
@@ -75,7 +79,7 @@ class _TicketBoxScreenState extends State<TicketBoxScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              accept ? 'Undangan diterima!' : 'Undangan ditolak',
+              accept ? 'Invitation accepted!' : 'Invitation declined',
               style: const TextStyle(fontFamily: 'BricolageGrotesque'),
             ),
             behavior: SnackBarBehavior.floating,
@@ -119,7 +123,7 @@ class _TicketBoxScreenState extends State<TicketBoxScreen> {
       body: SafeArea(
         child: Consumer<TicketProvider>(
           builder: (ctx, provider, _) {
-            final allTickets = provider.tickets;
+            final allTickets = provider.ticketBoxTickets;
             final filtered = _filteredTickets(allTickets);
             final pendingCount = provider.pendingCount;
 
@@ -249,10 +253,10 @@ class _TicketBoxScreenState extends State<TicketBoxScreen> {
                       hasScrollBody: false,
                       child: EmptyState(
                         icon: Icons.confirmation_number_outlined,
-                        message: 'Belum ada tiket $_selectedTab',
+                        message: 'No $_selectedTab tickets yet',
                         subtitle: _selectedTab == 'All'
-                            ? 'Belum ada tiket yang tersedia.'
-                            : 'Belum ada kartu berstatus $_selectedTab.',
+                            ? 'No tickets available yet.'
+                            : 'No $_selectedTab tickets yet.',
                       ),
                     )
                   else
@@ -265,6 +269,7 @@ class _TicketBoxScreenState extends State<TicketBoxScreen> {
                           return TicketCardWidget(
                             ticket: ticket,
                             isScheduleContext: false,
+                            isTicketBoxContext: true,
                             isFinishLoading: isInFlight,
                             onTap: () {
                               context.push(Routes.popPassPath(ticket.planId));

@@ -130,6 +130,7 @@ class Top4Grid extends StatelessWidget {
       children: [
         // Poster Box
         GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () {
             if (isEditMode) return;
             if (onTapMovie != null) {
@@ -206,6 +207,7 @@ class Top4Grid extends StatelessWidget {
                     top: 8,
                     right: 8,
                     child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
                       onTap: () => onClearSlot?.call(slotIndex),
                       child: Container(
                         width: 26,
@@ -279,6 +281,7 @@ class Top4Grid extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => onTapEmptySlot?.call(slotIndex),
           child: CustomPaint(
             painter: _DashedBorderPainter(

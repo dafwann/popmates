@@ -105,6 +105,52 @@ void main() {
       expect(actions.reviewVisible, isFalse);
     });
 
+    test('Pending ticket in Ticket Box context for Host: Accept & Decline hidden', () {
+      final now = DateTime.utc(2026, 11, 28, 10, 0);
+      final actions = computeTicketActions(
+        status: 'pending',
+        startAt: startAt,
+        reviewed: false,
+        now: now,
+        isScheduleContext: false,
+        role: 'host',
+      );
+
+      expect(actions.acceptDeclineVisible, isFalse);
+    });
+
+    test('Ticket Box context: only pending mate shows Accept/Decline, never Cancel/Finish/Review', () {
+      final now = DateTime.utc(2026, 11, 28, 10, 0);
+      for (final st in ['accepted', 'finished', 'declined', 'canceled']) {
+        final actions = computeTicketActions(
+          status: st,
+          startAt: startAt,
+          reviewed: false,
+          now: now,
+          isScheduleContext: false,
+          isTicketBoxContext: true,
+        );
+        expect(actions.cancelEnabled, isFalse);
+        expect(actions.finishVisible, isFalse);
+        expect(actions.reviewVisible, isFalse);
+        expect(actions.acceptDeclineVisible, isFalse);
+      }
+
+      final pendingMate = computeTicketActions(
+        status: 'pending',
+        startAt: startAt,
+        reviewed: false,
+        now: now,
+        isScheduleContext: false,
+        isTicketBoxContext: true,
+        role: 'mate',
+      );
+      expect(pendingMate.acceptDeclineVisible, isTrue);
+      expect(pendingMate.cancelEnabled, isFalse);
+      expect(pendingMate.finishVisible, isFalse);
+      expect(pendingMate.reviewVisible, isFalse);
+    });
+
     test('Declined and Canceled tickets have no active actions', () {
       final now = DateTime.utc(2026, 11, 28, 10, 0);
       for (final st in ['declined', 'canceled', 'unknown']) {
@@ -142,6 +188,38 @@ void main() {
 
       final ids = result.map((t) => t['id']).toList();
       expect(ids, equals(['1', '2']));
+    });
+  });
+
+  group('filterForTicketBox (Host vs Tagged Mate)', () {
+    final mixedTickets = [
+      {'id': 'host-accepted', 'userId': 'host-1', 'role': 'host', 'status': 'accepted'},
+      {'id': 'host-pending', 'userId': 'host-1', 'role': 'host', 'status': 'pending'},
+      {'id': 'mate-pending', 'userId': 'mate-1', 'role': 'mate', 'status': 'pending'},
+    ];
+
+    test('Host only sees their own non-pending-host tickets', () {
+      final result = filterForTicketBox<Map<String, dynamic>>(
+        mixedTickets,
+        currentUserId: 'host-1',
+        getUserId: (t) => t['userId'] as String,
+        getRole: (t) => t['role'] as String,
+        getStatus: (t) => t['status'] as String,
+      );
+
+      expect(result.map((t) => t['id']).toList(), equals(['host-accepted']));
+    });
+
+    test('Tagged mate only sees their own 1 invitation ticket', () {
+      final result = filterForTicketBox<Map<String, dynamic>>(
+        mixedTickets,
+        currentUserId: 'mate-1',
+        getUserId: (t) => t['userId'] as String,
+        getRole: (t) => t['role'] as String,
+        getStatus: (t) => t['status'] as String,
+      );
+
+      expect(result.map((t) => t['id']).toList(), equals(['mate-pending']));
     });
   });
 }

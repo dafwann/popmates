@@ -40,7 +40,7 @@ class ReviewRepository {
   }) async {
     final user = client.auth.currentUser;
     if (user == null) {
-      return const Err('Sesi login telah berakhir. Silakan login kembali.');
+      return const Err('Your session has expired. Please sign in again.');
     }
 
     try {
@@ -69,7 +69,7 @@ class ReviewRepository {
       return Err(_mapReviewError(e.message));
     } catch (e) {
       debugPrint('ReviewRepository.createReview unexpected error: $e');
-      return Err('Gagal memposting review. Periksa koneksi dan coba lagi.', cause: e);
+      return Err('Failed to post review. Check your connection and try again.', cause: e);
     }
   }
 
@@ -145,7 +145,8 @@ class ReviewRepository {
 
   // ─── Journal (Popcorn Bucket Tab 3) ───────────────────────────────────────
 
-  /// Fetches user's finished tickets ordered by `finished_at` descending.
+  /// Fetches user's finished plan tickets and solo ("Watched before") reviews
+  /// ordered by completion/review timestamp descending.
   /// For tickets where `reviewed == true`, populates `userRating`.
   Future<List<TicketCard>> fetchJournalTickets() async {
     final user = client.auth.currentUser;
@@ -155,14 +156,13 @@ class ReviewRepository {
       final rows = await client
           .from('ticket_cards')
           .select()
+          .eq('user_id', user.id)
           .eq('status', 'finished')
           .order('finished_at', ascending: false);
 
-      final cards = (rows as List<dynamic>)
+      var cards = (rows as List<dynamic>)
           .map((r) => TicketCard.fromJson(r as Map<String, dynamic>))
           .toList();
-
-      if (cards.isEmpty) return [];
 
       // Query user's ratings for reviewed finished plans
       final reviewedPlanIds = cards
@@ -186,7 +186,7 @@ class ReviewRepository {
           }
         }
 
-        return cards.map((c) {
+        cards = cards.map((c) {
           if (c.reviewed && ratingMap.containsKey(c.planId)) {
             return c.copyWith(userRating: ratingMap[c.planId]);
           }
@@ -194,7 +194,81 @@ class ReviewRepository {
         }).toList();
       }
 
-      return cards;
+      // Enrich plan tickets with host username from plans -> profiles
+      if (cards.isNotEmpty) {
+        try {
+          final planIds = cards.map((c) => c.planId).toSet().toList();
+          final planRows = await client
+              .from('plans')
+              .select('id, created_at, profiles!plans_host_id_fkey(username)')
+              .inFilter('id', planIds);
+
+          final hostMap = <String, String>{};
+          final createdMap = <String, DateTime>{};
+          for (final r in planRows as List<dynamic>) {
+            final pid = r['id'] as String?;
+            if (pid == null) continue;
+            if (r['created_at'] != null) {
+              createdMap[pid] = DateTime.parse(r['created_at'] as String).toUtc();
+            }
+            final prof = r['profiles'] as Map<String, dynamic>?;
+            final uname = prof?['username'] as String?;
+            if (uname != null && uname.isNotEmpty) {
+              hostMap[pid] = uname;
+            }
+          }
+
+          cards = cards.map((c) {
+            return c.copyWith(
+              hostUsername: hostMap[c.planId],
+              planCreatedAt: createdMap[c.planId],
+            );
+          }).toList();
+        } catch (e) {
+          debugPrint('ReviewRepository.fetchJournalTickets enrich error: $e');
+        }
+      }
+
+      // Also include solo ("Watched before") reviews where plan_id IS NULL
+      final soloRows = await client
+          .from('reviews')
+          .select('id, movie_id, rating, created_at, movies(id, title, poster_path, release_date)')
+          .eq('author_id', user.id)
+          .filter('plan_id', 'is', null)
+          .order('created_at', ascending: false);
+
+      final soloCards = (soloRows as List<dynamic>).map((raw) {
+        final r = raw as Map<String, dynamic>;
+        final movieMap = r['movies'] as Map<String, dynamic>?;
+        final createdAt = r['created_at'] != null
+            ? DateTime.parse(r['created_at'] as String).toUtc()
+            : DateTime.now().toUtc();
+        return TicketCard(
+          planId: 'solo_${r['id']}',
+          userId: user.id,
+          role: 'host',
+          status: 'finished',
+          finishedAt: createdAt,
+          planType: 'solo',
+          startAt: createdAt,
+          location: 'Watched before',
+          hostId: user.id,
+          movieId: (r['movie_id'] as num?)?.toInt() ?? (movieMap?['id'] as num?)?.toInt() ?? 0,
+          movieTitle: (movieMap?['title'] as String?) ?? 'Movie',
+          posterPath: movieMap?['poster_path'] as String?,
+          releaseDate: movieMap?['release_date'] as String?,
+          reviewed: true,
+          userRating: (r['rating'] as num?)?.toInt(),
+        );
+      }).toList();
+
+      final combined = [...cards, ...soloCards];
+      combined.sort((a, b) {
+        final aTime = a.finishedAt ?? a.startAt;
+        final bTime = b.finishedAt ?? b.startAt;
+        return bTime.compareTo(aTime);
+      });
+      return combined;
     } catch (e) {
       debugPrint('ReviewRepository.fetchJournalTickets error: $e');
       return [];
@@ -238,15 +312,15 @@ class ReviewRepository {
     final msg = serverMsg.toLowerCase();
     if (msg.contains('reviews_plan_author') ||
         msg.contains('duplicate key') && msg.contains('plan_id')) {
-      return 'Anda sudah menulis review untuk jadwal nonton ini.';
+      return 'You have already written a review for this plan.';
     }
     if (msg.contains('reviews_solo') ||
         msg.contains('duplicate key') && msg.contains('movie_id')) {
-      return 'Anda sudah menulis review mandiri untuk film ini.';
+      return 'You have already written a review for this movie.';
     }
     if (msg.contains('body') && msg.contains('500')) {
-      return 'Review maksimal 500 karakter.';
+      return 'Review can be at most 500 characters.';
     }
-    return 'Gagal memposting review. Silakan coba lagi.';
+    return 'Failed to post review. Please try again.';
   }
 }

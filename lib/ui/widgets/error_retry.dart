@@ -6,7 +6,7 @@ import 'pill_button.dart';
 class ErrorRetry extends StatelessWidget {
   const ErrorRetry({
     super.key,
-    this.message = 'Terjadi kesalahan. Coba lagi.',
+    this.message = 'Something went wrong. Please try again.',
     required this.onRetry,
   });
 

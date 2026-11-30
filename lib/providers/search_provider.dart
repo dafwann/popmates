@@ -12,6 +12,7 @@ class SearchProvider extends ChangeNotifier {
 
   final TmdbRepository _tmdb;
   Timer? _debounceTimer;
+  int _searchRequestId = 0;
 
   String _query = '';
   String get query => _query;
@@ -76,6 +77,7 @@ class SearchProvider extends ChangeNotifier {
     final trimmed = _query.trim();
     if (trimmed.isEmpty) return;
 
+    final reqId = ++_searchRequestId;
     _isLoading = true;
     _error = null;
     _hasSearched = true;
@@ -95,10 +97,12 @@ class SearchProvider extends ChangeNotifier {
         },
       );
 
+      if (reqId != _searchRequestId) return;
       _movies = searchResult.movies;
       _pagesFetched = searchResult.pagesFetched;
       _isLoading = false;
     } catch (e) {
+      if (reqId != _searchRequestId) return;
       _error = e.toString().replaceFirst('Exception: ', '');
       _isLoading = false;
     }

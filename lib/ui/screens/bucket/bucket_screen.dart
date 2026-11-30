@@ -35,6 +35,7 @@ class BucketScreen extends StatefulWidget {
 
 class _BucketScreenState extends State<BucketScreen> {
   late int _selectedTab;
+  bool _isOpeningPicker = false;
 
   @override
   void initState() {
@@ -180,7 +181,7 @@ class _BucketScreenState extends State<BucketScreen> {
 
     if (provider.errorMessage != null && provider.items.isEmpty) {
       return ErrorRetry(
-        message: 'Gagal memuat\n${provider.errorMessage}',
+        message: 'Failed to load\n${provider.errorMessage}',
         onRetry: () => provider.loadBucket(),
       );
     }
@@ -209,7 +210,7 @@ class _BucketScreenState extends State<BucketScreen> {
               ),
               const SizedBox(height: 20),
               const Text(
-                'Bucket masih kosong',
+                'Your bucket is empty',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -218,7 +219,7 @@ class _BucketScreenState extends State<BucketScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Tekan "Plan to watch" di halaman film\nuntuk menyimpannya di sini.',
+                'Tap "Plan to watch" on a movie page\nto save it here.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
@@ -229,9 +230,9 @@ class _BucketScreenState extends State<BucketScreen> {
               ),
               const SizedBox(height: 24),
               SizedBox(
-                width: 160,
+                width: 210,
                 child: PillButton(
-                  label: 'Cari film',
+                  label: 'Browse movies',
                   onPressed: () {
                     // Navigate to Search tab
                     context.go(Routes.search);
@@ -358,7 +359,7 @@ class _BucketScreenState extends State<BucketScreen> {
 
     if (top4Provider.errorMessage != null && !top4Provider.isEditMode && top4Provider.isEmpty) {
       return ErrorRetry(
-        message: 'Gagal memuat\n${top4Provider.errorMessage}',
+        message: 'Failed to load\n${top4Provider.errorMessage}',
         onRetry: () => top4Provider.loadTop4(),
       );
     }
@@ -391,7 +392,7 @@ class _BucketScreenState extends State<BucketScreen> {
                   TextButton(
                     onPressed: () => top4Provider.cancelEditMode(),
                     child: const Text(
-                      'Batal',
+                      'Cancel',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -422,7 +423,7 @@ class _BucketScreenState extends State<BucketScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    top4Provider.errorMessage ?? 'Gagal menyimpan. Coba lagi.',
+                                    top4Provider.errorMessage ?? 'Failed to save. Please try again.',
                                   ),
                                   backgroundColor: AppColors.red,
                                 ),
@@ -446,7 +447,7 @@ class _BucketScreenState extends State<BucketScreen> {
                             ),
                           )
                         : const Text(
-                            'Simpan',
+                            'Save',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -463,35 +464,58 @@ class _BucketScreenState extends State<BucketScreen> {
               slots: top4Provider.currentSlots,
               isEditMode: isEdit,
               onTapEmptySlot: (slotIndex) async {
-                // If not in edit mode yet, entering empty slot automatically enters edit mode
-                if (!isEdit) {
-                  top4Provider.enterEditMode();
-                }
+                if (_isOpeningPicker) return;
+                _isOpeningPicker = true;
+                final wasEditMode = isEdit;
 
-                // Collect excluded movie IDs from other slots to prevent duplicates (FR-15 / 06o)
-                final excludedIds = <int>[];
-                for (int i = 0; i < top4Provider.currentSlots.length; i++) {
-                  if (i != slotIndex && top4Provider.currentSlots[i] != null) {
-                    excludedIds.add(top4Provider.currentSlots[i]!.id);
+                try {
+                  // If not in edit mode yet, entering empty slot automatically enters edit mode
+                  if (!wasEditMode) {
+                    top4Provider.enterEditMode();
                   }
-                }
 
-                final selectedMovie = await MovieSearchPicker.showModal(
-                  context,
-                  title: 'Pilih Film untuk Slot ${slotIndex + 1}',
-                  excludedMovieIds: excludedIds,
-                );
-
-                if (selectedMovie != null) {
-                  final added = top4Provider.setSlot(slotIndex, selectedMovie);
-                  if (!added && mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Film sudah ada di Top 4'),
-                        backgroundColor: AppColors.brightRed,
-                      ),
-                    );
+                  // Collect excluded movie IDs from other slots to prevent duplicates (FR-15 / 06o)
+                  final excludedIds = <int>[];
+                  for (int i = 0; i < top4Provider.currentSlots.length; i++) {
+                    if (i != slotIndex && top4Provider.currentSlots[i] != null) {
+                      excludedIds.add(top4Provider.currentSlots[i]!.id);
+                    }
                   }
+
+                  final selectedMovie = await MovieSearchPicker.showModal(
+                    context,
+                    title: 'Choose Movie for Slot ${slotIndex + 1}',
+                    excludedMovieIds: excludedIds,
+                  );
+
+                  if (selectedMovie != null && mounted) {
+                    final added = top4Provider.setSlot(slotIndex, selectedMovie);
+                    if (!added) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Movie is already in Top 4'),
+                          backgroundColor: AppColors.brightRed,
+                        ),
+                      );
+                    } else if (!wasEditMode) {
+                      // Auto-persist immediately to Supabase when adding directly from view mode
+                      final ok = await top4Provider.saveChanges();
+                      if (mounted && !ok) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              top4Provider.errorMessage ?? 'Failed to save. Please try again.',
+                            ),
+                            backgroundColor: AppColors.red,
+                          ),
+                        );
+                      }
+                    }
+                  } else if (!wasEditMode && mounted) {
+                    top4Provider.cancelEditMode();
+                  }
+                } finally {
+                  _isOpeningPicker = false;
                 }
               },
               onClearSlot: (slotIndex) {
@@ -507,7 +531,7 @@ class _BucketScreenState extends State<BucketScreen> {
               const SizedBox(height: 18),
               const Center(
                 child: Text(
-                  'Tap x untuk mengosongkan · tahan dan geser untuk mengurutkan',
+                  'Tap x to clear · press and drag to reorder',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 11,
@@ -550,8 +574,8 @@ class _BucketScreenState extends State<BucketScreen> {
       return const Center(
         child: EmptyState(
           icon: Icons.movie_filter_outlined,
-          message: 'Belum ada riwayat nonton',
-          subtitle: 'Jadwal yang telah selesai (Finished) akan muncul di sini.',
+          message: 'No watch history yet',
+          subtitle: 'Finished plans and watched movies will appear here.',
         ),
       );
     }
@@ -564,35 +588,38 @@ class _BucketScreenState extends State<BucketScreen> {
       color: AppColors.red,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
         itemCount: tickets.length + 1,
         separatorBuilder: (_, index) =>
-            index == 0 ? const SizedBox(height: 12) : const SizedBox(height: 12),
+            index == 0 ? const SizedBox(height: 12) : const SizedBox(height: 4),
         itemBuilder: (context, index) {
           if (index == 0) {
             // Journal Header Row: "Journal" and count
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Journal',
-                  style: TextStyle(
-                    fontFamily: 'Bricolage Grotesque',
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Journal',
+                    style: TextStyle(
+                      fontFamily: 'Bricolage Grotesque',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink,
+                    ),
                   ),
-                ),
-                Text(
-                  countText,
-                  style: const TextStyle(
-                    fontFamily: 'Bricolage Grotesque',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.muted,
+                  Text(
+                    countText,
+                    style: const TextStyle(
+                      fontFamily: 'Bricolage Grotesque',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.muted,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           }
 
@@ -605,22 +632,37 @@ class _BucketScreenState extends State<BucketScreen> {
             voteAverage: 0.0,
           );
 
+          final isSolo = ticket.planType == 'solo';
           return TicketCardWidget(
             ticket: ticket,
             isScheduleContext: false,
             onTap: () {
-              context.push(Routes.popPassPath(ticket.planId));
+              if (isSolo) {
+                context.push(
+                  Routes.matesReview,
+                  extra: {
+                    'movie': movie,
+                    'planId': null,
+                    'isGroup': false,
+                    'subtitle': 'Watched before',
+                  },
+                );
+              } else {
+                context.push(Routes.popPassPath(ticket.planId));
+              }
             },
             onReview: () {
               context.push(
                 Routes.writeReview,
                 extra: {
                   'movie': movie,
-                  'planId': ticket.planId,
-                  'planType': ticket.planType,
-                  'subtitle': ticket.location != null
-                      ? '${ticket.movieTitle} · ${ticket.location}'
-                      : null,
+                  'planId': isSolo ? null : ticket.planId,
+                  'planType': isSolo ? null : ticket.planType,
+                  'subtitle': isSolo
+                      ? 'Watched before'
+                      : (ticket.location != null
+                          ? '${ticket.movieTitle} · ${ticket.location}'
+                          : null),
                 },
               );
             },
@@ -629,11 +671,13 @@ class _BucketScreenState extends State<BucketScreen> {
                 Routes.matesReview,
                 extra: {
                   'movie': movie,
-                  'planId': ticket.planId,
-                  'isGroup': ticket.planType == 'group',
-                  'subtitle': ticket.location != null
-                      ? '${ticket.movieTitle} · ${ticket.location}'
-                      : null,
+                  'planId': isSolo ? null : ticket.planId,
+                  'isGroup': !isSolo && ticket.planType == 'group',
+                  'subtitle': isSolo
+                      ? 'Watched before'
+                      : (ticket.location != null
+                          ? '${ticket.movieTitle} · ${ticket.location}'
+                          : null),
                 },
               );
             },

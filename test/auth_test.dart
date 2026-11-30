@@ -228,7 +228,7 @@ void main() {
 
       expect(ok, isFalse);
       expect(provider.usernameCheckState, UsernameCheckState.taken);
-      expect(provider.saveUsernameError, contains('sudah dipakai'));
+      expect(provider.saveUsernameError, contains('already taken'));
       expect(provider.suggestedAlternative, isNotNull);
       expect(provider.suggestedAlternative!.length, lessThanOrEqualTo(15));
       expect(Validators.validateUsername(provider.suggestedAlternative), isNull);
@@ -277,7 +277,7 @@ void main() {
       await tester.pumpWidget(buildLoginApp(auth));
 
       expect(find.text('Popmates'), findsOneWidget);
-      expect(find.text('Lanjut dengan Google'), findsOneWidget);
+      expect(find.text('Continue with Google'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       expect(find.text('Register'), findsNothing);
       expect(find.text('Lupa password?'), findsNothing);
@@ -292,18 +292,19 @@ void main() {
 
       await tester.pumpWidget(buildLoginApp(auth));
 
-      await tester.tap(find.text('Lanjut dengan Google'));
+      await tester.tap(find.text('Continue with Google'));
       await tester.pump();
 
-      expect(find.text('Menghubungkan ke Google...'), findsOneWidget);
+      expect(find.text('Connecting to Google...'), findsOneWidget);
       final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
       expect(button.onPressed, isNull);
 
       completer.complete(const Err('Pemilih akun dibatalkan.'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
       expect(find.text('Pemilih akun dibatalkan.'), findsOneWidget);
-      expect(find.text('Lanjut dengan Google'), findsOneWidget);
+      expect(find.text('Continue with Google'), findsOneWidget);
       final enabledButton = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
       expect(enabledButton.onPressed, isNotNull);
     });
@@ -341,10 +342,10 @@ void main() {
 
       final textField = tester.widget<TextField>(find.byType(TextField));
       expect(textField.controller?.text, 'daffapop');
-      expect(find.text('Username tersedia'), findsOneWidget);
+      expect(find.text('Username is available'), findsOneWidget);
 
       final saveBtn = tester.widget<PillButton>(
-        find.widgetWithText(PillButton, 'Simpan'),
+        find.widgetWithText(PillButton, 'Save'),
       );
       expect(saveBtn.onPressed, isNotNull);
     });
@@ -368,9 +369,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pumpAndSettle();
 
-      expect(find.text('Username sudah dipakai'), findsOneWidget);
+      expect(find.text('Username is already taken'), findsOneWidget);
       final saveBtn = tester.widget<PillButton>(
-        find.widgetWithText(PillButton, 'Simpan'),
+        find.widgetWithText(PillButton, 'Save'),
       );
       expect(saveBtn.onPressed, isNull);
     });

@@ -40,6 +40,16 @@ void main() {
     test('invalid: contains space', () {
       expect(Validators.validateUsername('pop mates'), isNotNull);
     });
+    test('invalid: trailing spaces', () {
+      expect(Validators.validateUsername('pop123 '), isNotNull);
+      expect(Validators.validateUsername('pop123   '), isNotNull);
+    });
+    test('invalid: leading spaces', () {
+      expect(Validators.validateUsername(' pop123'), isNotNull);
+    });
+    test('invalid: spaces only', () {
+      expect(Validators.validateUsername('   '), isNotNull);
+    });
     test('invalid: contains symbol', () {
       expect(Validators.validateUsername('pop@mates'), isNotNull);
     });
@@ -48,12 +58,16 @@ void main() {
     });
   });
 
-  group('Validators.normaliseUsername', () {
+  group('Validators.normaliseUsername & sanitizeUsernameInput', () {
     test('converts uppercase to lowercase', () {
       expect(Validators.normaliseUsername('PopMates'), 'popmates');
     });
     test('trims leading/trailing spaces', () {
       expect(Validators.normaliseUsername(' abc '), 'abc');
+    });
+    test('sanitizeUsernameInput removes all whitespace and lowercases', () {
+      expect(Validators.sanitizeUsernameInput(' Pop 123  '), 'pop123');
+      expect(Validators.sanitizeUsernameInput('   '), '');
     });
   });
 

@@ -130,7 +130,7 @@ void main() {
       expect(find.text('Sun, Nov 29 · Cineplex Central'), findsOneWidget);
 
       // Star prompt
-      expect(find.text('Tap bintang untuk menilai (1–10)'), findsOneWidget);
+      expect(find.text('Tap a star to rate (1–10)'), findsOneWidget);
 
       // 10 outline star icons
       expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(10));
@@ -143,7 +143,7 @@ void main() {
 
       // Irreversible note is displayed
       expect(
-        find.text('Review tidak dapat diedit atau dihapus setelah diposting'),
+        find.text('Reviews cannot be edited or deleted after posting'),
         findsOneWidget,
       );
     });
@@ -329,7 +329,7 @@ void main() {
 
       // Tara hasn't reviewed yet -> 12c placeholder
       expect(find.text('tara'), findsOneWidget);
-      expect(find.text('Belum menulis review'), findsOneWidget);
+      expect(find.text("Haven't written a review yet"), findsOneWidget);
     });
   });
 }

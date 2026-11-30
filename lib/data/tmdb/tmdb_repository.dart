@@ -66,20 +66,20 @@ class TmdbRepository {
     try {
       final res = await _client.get(Uri.parse(url), headers: _headers);
       if (res.statusCode != 200) {
-        return Err('Gagal mengambil film acak (${res.statusCode})');
+        return Err('Failed to fetch random movie (${res.statusCode})');
       }
 
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       final results = data['results'] as List<dynamic>?;
       if (results == null || results.isEmpty) {
-        return const Err('Tidak ada film yang cocok untuk diacak');
+        return const Err('No matching movies found to shuffle');
       }
 
       final movies = results.map((e) => Movie.fromJson(e as Map<String, dynamic>)).toList();
       final chosen = movies[r.nextInt(movies.length)];
       return Ok(chosen);
     } catch (e) {
-      return Err('Kesalahan jaringan: $e', cause: e);
+      return Err('Network error: $e', cause: e);
     }
   }
 
@@ -89,13 +89,13 @@ class TmdbRepository {
     try {
       final res = await _client.get(uri, headers: _headers);
       if (res.statusCode != 200) {
-        return Err('Gagal memuat detail film (${res.statusCode})');
+        return Err('Failed to load movie details (${res.statusCode})');
       }
 
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       return Ok(MovieDetails.fromJson(data));
     } catch (e) {
-      return Err('Kesalahan jaringan: $e', cause: e);
+      return Err('Network error: $e', cause: e);
     }
   }
 
@@ -104,7 +104,7 @@ class TmdbRepository {
     try {
       final res = await _client.get(uri, headers: _headers);
       if (res.statusCode != 200) {
-        return Err('Gagal mengambil data (${res.statusCode})');
+        return Err('Failed to fetch movies (${res.statusCode})');
       }
 
       final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -114,7 +114,7 @@ class TmdbRepository {
           .toList();
       return Ok(movies);
     } catch (e) {
-      return Err('Kesalahan jaringan: $e', cause: e);
+      return Err('Network error: $e', cause: e);
     }
   }
 }

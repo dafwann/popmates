@@ -276,7 +276,7 @@ void main() {
       await tester.pumpWidget(createTestApp('p-canceled'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Status ini final dan tidak dapat diubah'), findsOneWidget);
+      expect(find.text('This status is final and cannot be changed'), findsOneWidget);
       expect(find.text('Accept'), findsNothing);
       expect(find.text('Decline'), findsNothing);
     });
@@ -289,7 +289,7 @@ void main() {
       await tester.pumpWidget(createTestApp('p-error'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Plan tidak ditemukan atau Anda tidak memiliki akses.'), findsOneWidget);
+      expect(find.text('Plan not found or you do not have access.'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
 
       // Now return valid data on retry
