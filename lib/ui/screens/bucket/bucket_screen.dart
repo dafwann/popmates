@@ -434,6 +434,8 @@ class _BucketScreenState extends State<BucketScreen> {
                       backgroundColor: AppColors.red,
                       foregroundColor: Colors.white,
                       shape: const StadiumBorder(),
+                      minimumSize: const Size(0, 36),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                       elevation: 0,
                     ),
