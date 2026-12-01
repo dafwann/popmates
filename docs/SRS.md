@@ -7,10 +7,10 @@ Aplikasi Mobile Perencana Jadwal Menonton Film Bersama Teman
 | **Keterangan** | **Isian** |
 | --- | --- |
 | Mata Kuliah | Pemrograman Mobile |
-| Nama Aplikasi | Popmates (Flutter dan Dart) |
+| Nama Aplikasi | PopMates (Flutter dan Dart) |
 | Teknologi | Flutter, Dart, Provider, Supabase (Auth, PostgreSQL, Realtime, pg_cron), TMDB API |
-| Versi Dokumen | 2.1 (merevisi versi 2.0: autentikasi diganti Google Sign-In; backend tetap Supabase) |
-| Tanggal | 29 November 2026 |
+| Versi Dokumen | 2.2 (memperbarui v2.1 sesuai implementasi terbaru: UI Full English, Plan Movie Time, 15 genre, 10 vibe, Journal solo + ★ x/10, Ticket Box Accept/Decline, Top 4 auto-save, ikon PopMates) |
+| Tanggal | 30 November 2026 |
 | Acuan Desain | Popmates UI/UX Figma dan prototipe popmates-v3 (acuan tampilan; penyesuaian di Tabel 5) serta dokumen GAMBARAN_POPMATES |
 
 **Daftar Isi**
@@ -39,7 +39,7 @@ Lampiran B. Keputusan dan Hal yang Perlu Diverifikasi
 
 Dokumen ini menjabarkan kebutuhan perangkat lunak aplikasi mobile Popmates secara lengkap: fungsi setiap halaman, perilaku setiap tombol beserta state-nya, aturan bisnis, serta model sistem berupa use case, flowchart, DFD, dan ERD. Dokumen menjadi acuan bersama anggota kelompok dalam perancangan, implementasi, dan pengujian.
 
-Versi 2.1 merevisi versi 2.0. Perubahan versi 2.1 hanya pada autentikasi: Register, Login email-password, verifikasi email, dan Reset password diganti Login dengan akun Google (Google Sign-In native Android) ditambah satu layar Pilih username saat pertama masuk. Semua fitur lain (film, Bucket, Top 4, Plan, Ticket Box, Review) tidak berubah. Versi 2.0 menggantikan versi 1.0 dengan perubahan terbesar penggantian backend Firebase menjadi Supabase. Ringkasan perubahan ada di bagian 1.6.
+Versi 2.2 menyelaraskan SRS v2.1 dengan implementasi kode terbaru: seluruh antarmuka (UI) menggunakan Bahasa Inggris, tombol autentikasi `"Continue with Google"` dan layar `"Choose username"`, penamaan `"Plan Movie Time"`, 15 filter genre pencarian, 10 opsi *Pick a vibe*, pengayaan rating TMDB di Bucket, auto-save Top 4, penggabungan review solo `"Watched before"` ke Journal dengan format rating `★ X/10`, pembatasan tombol Ticket Box hanya `Accept`/`Decline`, pengurutan terbaru di Schedule & Ticket Box, tampilan username host pada plan Group, serta ikon launcher dan label aplikasi `PopMates`. Versi 2.1 sebelumnya mengganti autentikasi email-password v2.0 menjadi Google Sign-In native Android. Ringkasan perubahan ada di bagian 1.6.
 
 ## 1.2 Lingkup Produk
 
@@ -51,14 +51,14 @@ Popmates membantu pengguna menemukan film, merencanakan jadwal menonton (sendiri
 
 | **Istilah** | **Arti** |
 | --- | --- |
-| Pop Access | Fitur autentikasi: Login dengan Google, Pilih username (pertama kali), Log out |
-| Now Popping | Beranda berisi film populer minggu ini, pencarian, Pick a vibe, dan Can't decide |
-| Popcorn Bucket | Halaman berisi tab Bucket (Want to watch), Journal, dan Top 4 |
+| Pop Access | Fitur autentikasi: Login dengan Google ("Continue with Google"), Choose username (pertama kali), Log out |
+| Now Popping | Beranda berisi film populer minggu ini, pencarian, Plan Movie Time, Pick a vibe, dan Can't decide |
+| Popcorn Bucket | Halaman berisi tab Bucket (Want to watch), Top 4, dan Journal |
 | Pop Schedule | Kalender dan daftar jadwal yang sudah pasti (Accepted) serta Finished yang belum di-review |
-| Ticket Box | "Surat masuk": seluruh kartu plan milik user dengan state dan tab filter |
+| Ticket Box | "Surat masuk": seluruh kartu plan milik user dengan state dan tab filter (hanya aksi Accept/Decline) |
 | Pop Pass | Tiket digital berisi detail plan dan daftar mates |
 | Mates Review | Halaman hasil review (Solo maupun Group) |
-| Pick a vibe / Picks | Chip mood (Laugh, Thrill, Feel, Wonder, Chill) yang dipetakan ke genre TMDB |
+| Pick a vibe / Picks | 10 chip mood (Laugh, Thrill, Feel, Wonder, Chill, Mind-Bending, Romantic, Nostalgic, Adrenaline, Cozy) yang dipetakan ke genre TMDB |
 | Plan | Rencana menonton satu film pada tanggal dan jam tertentu; tipe Personal atau Group |
 | Host / Mate | Pembuat plan / user yang ditag di plan Group |
 | State | Status tiket anggota plan: Pending, Accepted, Declined, Canceled, Finished |
@@ -210,9 +210,9 @@ Desain mengikuti Figma: frame mobile 390 x 844, font Bricolage Grotesque, tombol
 
 | **Layar** | **Di Figma/prototipe sekarang** | **Harus diubah menjadi** |
 | --- | --- | --- |
-| 01 Login | Field Username; teks "Demo: demo / demo" | Logo dan judul Popmates, satu tombol "Lanjut dengan Google"; hapus field, teks demo, tautan Register dan Lupa password. State: default, loading, error (dibatalkan, jaringan, akun ditolak) |
-| 02 Register | Display name, Username, Password | Ganti menjadi 02 Pilih username (layar baru, belum ada di Figma): satu field username bergaya field Register lama, hint aturan, saran otomatis dari email, status ketersediaan, tombol Simpan disabled sampai valid |
-| 03 Now Popping | Sapaan memakai nama; ikon lonceng | Sapaan memakai username; lonceng dihapus (Notifications di luar lingkup); judul "Now Popping" = trending minggu ini |
+| 01 Login | Field Username; teks "Demo: demo / demo" | Maskot ember popcorn animasi dan judul Popmates, satu tombol "Continue with Google"; hapus field, teks demo, tautan Register dan Lupa password. State: default, loading, error (dibatalkan, jaringan, akun ditolak) |
+| 02 Register | Display name, Username, Password | Ganti menjadi 02 Choose username (layar baru, belum ada di Figma): satu field username bergaya field Register lama (anti-spasi), hint aturan, saran otomatis dari email, status ketersediaan, tombol Save disabled sampai valid |
+| 03 Now Popping | Sapaan memakai nama; ikon lonceng | Sapaan memakai username; lonceng dihapus; banner "Plan Movie Time" dengan maskot popcorn animasi; 10 chip Pick a vibe; judul "Now Popping" = trending minggu ini |
 | 11 Write Review | Bintang "4 / 5"; bagian TAG MATES | Bintang 1 sampai 10 ("7 / 10"); bagian TAG MATES dihapus (peserta ditentukan otomatis, FR-31) |
 | 12 Mates Review | Average dari bintang 5 | Average from N mates skala 10 |
 | 14 Profile | Nama, @demo, bio, statistik Watched, Reviews, Mates; tombol Notifications | Username, email, statistik Watched dan Reviews saja; bagian Detail akun dan Log out; hapus Mates, nama, bio, Notifications, dan tombol Reset password |
@@ -224,10 +224,10 @@ Desain mengikuti Figma: frame mobile 390 x 844, font Bricolage Grotesque, tombol
 
 | **Layar** | **Elemen utama** | **Fungsi** | **FR** |
 | --- | --- | --- | --- |
-| 01 Login | Logo, tombol Lanjut dengan Google | Masuk dengan akun Google | FR-01, 04, 40 |
-| 02 Pilih username | Field username, hint, status ketersediaan, Simpan | Membuat profil pengguna baru | FR-02, 03, 39 |
-| 03 Now Popping | Find a movie..., Plan movie night, Now Popping, Pick a vibe, Can't decide | Beranda penemuan film | FR-06 s.d. 10 |
-| 04 Search | Kolom cari, filter All, Sci-Fi, Animation, Comedy | Mencari film | FR-07 |
+| 01 Login | Maskot popcorn animasi, tombol Continue with Google | Masuk dengan akun Google | FR-01, 04, 40 |
+| 02 Choose username | Field username (anti-spasi), hint, status ketersediaan, Save | Membuat profil pengguna baru | FR-02, 03, 39 |
+| 03 Now Popping | Find a movie..., Plan Movie Time, Now Popping, 10 Pick a vibe, Can't decide | Beranda penemuan film | FR-06 s.d. 10 |
+| 04 Search | Kolom cari, 15 filter genre TMDB scroll horizontal | Mencari film | FR-07 |
 | 05 Movie Details | Info film, sutradara, aktor, Plan to watch, Review / See review | Detail film | FR-11 s.d. 13 |
 | 06 Popcorn Bucket | Tab Bucket, Journal, Top 4; Want to watch; Plan | Daftar tonton, Top 4, riwayat | FR-14 s.d. 16 |
 | 07 Pop Schedule | Kalender, filter Personal/Group, kartu, Cancel, Finish, Review | Jadwal pasti | FR-21 s.d. 24 |
@@ -262,8 +262,8 @@ Kebutuhan bernomor FR-39 dan FR-40 adalah tambahan versi 2.0 dan didefinisikan u
 
 | **ID** | **Kebutuhan** | **Prioritas** |
 | --- | --- | --- |
-| FR-01 | Sistem menyediakan Login dengan Google (satu tombol "Lanjut dengan Google" di 01 Login) memakai google_sign_in dan Supabase Auth signInWithIdToken. Login dan Register adalah satu alur. Tombol menampilkan loading selama proses dan dinonaktifkan agar tidak ditekan ganda. | Wajib |
-| FR-02 | Setelah login berhasil, sistem membaca baris profiles untuk auth.uid(). Bila belum ada, pengguna diarahkan ke 02 Pilih username. Aturan username: 3 sampai 15 karakter, satu kata, hanya huruf dan angka (tanpa spasi dan simbol, termasuk garis bawah); input diubah otomatis ke huruf kecil. Tombol Simpan disabled sampai format valid dan username tersedia (dicek lewat is_username_available dengan debounce); hint aturan tampil di bawah field. | Wajib |
+| FR-01 | Sistem menyediakan Login dengan Google (satu tombol "Continue with Google" di 01 Login) memakai google_sign_in dan Supabase Auth signInWithIdToken. Login dan Register adalah satu alur. Tombol menampilkan loading selama proses dan dinonaktifkan agar tidak ditekan ganda. | Wajib |
+| FR-02 | Setelah login berhasil, sistem membaca baris profiles untuk auth.uid(). Bila belum ada, pengguna diarahkan ke 02 Choose username. Aturan username: 3 sampai 15 karakter, satu kata, hanya huruf dan angka (tanpa spasi di awal, tengah, maupun akhir, dan tanpa simbol/garis bawah); input diubah otomatis ke huruf kecil dan memblokir spasi. Tombol Save disabled sampai format valid dan username tersedia (dicek lewat is_username_available dengan debounce); hint aturan tampil di bawah field. | Wajib |
 | FR-03 | Username harus unik (constraint UNIQUE). Profil dibuat lewat RPC create_profile, yang memvalidasi format dan membaca auth.uid() dari sesi (aplikasi tidak mengirim id). Error "username taken" dan "invalid username" ditampilkan sebagai pesan ramah. Tidak ada policy INSERT langsung pada profiles. | Wajib |
 | FR-04 | Sesi login dipertahankan oleh supabase_flutter. Router mengarahkan berdasarkan sesi dan keberadaan profil: belum login ke 01 Login; login tanpa profil ke 02 Pilih username; lengkap ke 03 Now Popping. | Wajib |
 | FR-05 | Log out dari 14 Profile memanggil signOut Supabase dan GoogleSignIn.signOut, lalu kembali ke 01 Login. | Wajib |
@@ -275,10 +275,10 @@ Kebutuhan bernomor FR-39 dan FR-40 adalah tambahan versi 2.0 dan didefinisikan u
 | **ID** | **Kebutuhan** | **Prioritas** |
 | --- | --- | --- |
 | FR-06 | Menampilkan film trending minggu ini dari TMDB (trending/movie/week, tanpa toggle hari/minggu) berupa poster, judul, dan rating TMDB sebagai ★ skala 10 (rating 0.0 tetap ditampilkan), serta tautan See all. Paging trending sudah terkonfirmasi lewat tes Postman (halaman 2 berisi film berbeda dari halaman 1; TMDB membatasi maksimal 500 halaman, 20 film per halaman): See all menampilkan daftar yang memuat halaman berikutnya saat pengguna menggulir ke bawah (infinite scroll). Kartu film tidak menampilkan teks genre (genre hanya di Movie Details). Loading memakai skeleton; gagal memuat menampilkan pesan dan tombol retry. | Wajib |
-| FR-07 | Find a movie... membuka 04 Search memakai komponen MovieSearchPicker (dipakai ulang di Top 4 dan Create Plan). Pencarian memakai search/movie dengan filter All, Sci-Fi, Animation, Comedy yang disaring di klien lewat genre_ids. Bila hasil tersaring kurang dari 10, sistem memuat halaman berikutnya secara otomatis sampai minimal 10 film atau maksimal 3 halaman. Hasil kosong menampilkan empty state. | Wajib |
-| FR-08 | Pick a vibe (Laugh, Thrill, Feel, Wonder, Chill): tiap chip dipetakan ke genre TMDB (Tabel 8). Chip dapat dinyalakan dan dimatikan; chip aktif memuat daftar film dari discover/movie dengan with_genres dan sort_by=popularity.desc. Bila tidak ada chip aktif, daftar kembali ke trending. | Wajib |
+| FR-07 | Find a movie... membuka 04 Search memakai komponen MovieSearchPicker (dipakai ulang di Top 4 dan Create Plan). Pencarian memakai search/movie dengan 15 filter genre TMDB scroll horizontal (All, Action, Adventure, Animation, Comedy, Crime, Documentary, Drama, Family, Fantasy, Horror, Mystery, Romance, Sci-Fi, Thriller) yang disaring di klien lewat genre_ids. Bila hasil tersaring kurang dari 10, sistem memuat halaman berikutnya secara otomatis sampai minimal 10 film atau maksimal 3 halaman. Hasil kosong menampilkan empty state. | Wajib |
+| FR-08 | Pick a vibe (10 opsi: Laugh, Thrill, Feel, Wonder, Chill, Mind-Bending, Romantic, Nostalgic, Adrenaline, Cozy): tiap chip dipetakan ke genre TMDB (Tabel 8). Chip dapat dinyalakan dan dimatikan secara horizontal; chip aktif memuat daftar film dari discover/movie dengan with_genres dan sort_by=popularity.desc. Bila tidak ada chip aktif, daftar kembali ke trending. | Wajib |
 | FR-09 | Can't decide: sistem mengambil 1 film acak dari discover/movie dengan page acak 1 sampai 20 dan vote_count.gte=200 (supaya film tidak asing), memakai genre chip Pick a vibe yang aktif (semua genre bila tidak ada), lalu menampilkannya sebagai 1 kartu film. Tap kartu membuka 05 Movie Details; menekan tombol lagi mengacak ulang. | Wajib |
-| FR-10 | Banner Plan movie night membuka 08 Create Plan. | Wajib |
+| FR-10 | Banner Plan Movie Time (dilengkapi maskot popcorn animasi) membuka 08 Create Plan. | Wajib |
 | FR-11 | Movie Details menampilkan data TMDB: judul, tahun, durasi, rating TMDB (★ skala 10, 0.0 tetap tampil), genre, sinopsis (Story), sutradara, dan maksimal 5 aktor sebagai baris teks. Data diambil dengan movie/{id}?append_to_response=credits dan tidak disimpan di database. | Wajib |
 | FR-12 | Plan to watch menyisipkan film ke tabel movies (upsert tanpa menimpa data yang sudah ada), lalu menambahkannya ke Want to watch; film yang sudah ada di Bucket tidak diduplikasi. | Wajib |
 | FR-13 | Tombol Review membuka 11 Write Review (mode Solo - Watched before) bila film belum pernah di-review mandiri oleh user; setelah review diposting tombol berubah menjadi See review (ke 12). | Wajib |
@@ -292,15 +292,20 @@ Kebutuhan bernomor FR-39 dan FR-40 adalah tambahan versi 2.0 dan didefinisikan u
 | Feel | Drama (18), Romance (10749) | Genre digabung dengan OR |
 | Wonder | Fantasy (14), Science Fiction (878), Adventure (12) | Genre digabung dengan OR |
 | Chill | Family (10751), Animation (16) | Genre digabung dengan OR |
-| Filter Search | Sci-Fi (878), Animation (16), Comedy (35) | Disaring di klien dari genre_ids hasil search/movie |
+| Mind-Bending | Science Fiction (878), Mystery (9648) | Genre digabung dengan OR |
+| Romantic | Romance (10749), Drama (18) | Genre digabung dengan OR |
+| Nostalgic | History (36), Music (10402), Family (10751) | Genre digabung dengan OR |
+| Adrenaline | Action (28), Adventure (12), Thriller (53) | Genre digabung dengan OR |
+| Cozy | Animation (16), Comedy (35), Family (10751) | Genre digabung dengan OR |
+| Filter Search | Action (28), Adventure (12), Animation (16), Comedy (35), Crime (80), Documentary (99), Drama (18), Family (10751), Fantasy (14), Horror (27), Mystery (9648), Romance (10749), Sci-Fi (878), Thriller (53) | 15 opsi (+ All) disaring di klien dari genre_ids hasil search/movie |
 
 ## 4.3 Popcorn Bucket
 
 | **ID** | **Kebutuhan** | **Prioritas** |
 | --- | --- | --- |
-| FR-14 | Tab Bucket menampilkan Want to watch dengan tombol Plan (membuka 08 dengan MOVIE terisi). Film keluar dari Bucket saat user menekan Finish pada plan film tersebut: baris Bucket dihapus oleh fungsi finish_plan dalam transaksi yang sama dengan perubahan status (FR-23). Film yang ditambahkan lagi ke Bucket setelah Finish (untuk ditonton ulang) tetap tampil normal. | Wajib |
-| FR-15 | Top 4: tombol Edit memungkinkan user memilih 4 film sendiri melalui MovieSearchPicker lalu tombol Add; slot dapat dikosongkan dengan tombol x dan diurutkan dengan drag; satu film tidak boleh berada di 2 slot. Film dipilih disisipkan ke tabel movies lebih dulu (upsert). Susunan disimpan per user. | Wajib |
-| FR-16 | Tab Journal menampilkan semua plan Finished milik user (solo maupun group), terbaru di atas, sejak saat Finished. Kartu belum di-review memiliki tombol Review (ke 11); kartu sudah di-review memiliki tombol See review (ke 12) dan bintang rating user (skala 10). | Wajib |
+| FR-14 | Tab Bucket menampilkan Want to watch (judul, tahun, rating TMDB yang diperkaya dari TMDB API bila tabel movies belum menyimpan nilai rating, serta tombol Plan untuk membuka 08 dengan MOVIE terisi). Film keluar dari Bucket saat user menekan Finish pada plan film tersebut: baris Bucket dihapus oleh fungsi finish_plan dalam transaksi yang sama dengan perubahan status (FR-23). | Wajib |
+| FR-15 | Top 4: mengetuk slot kosong (+ Add film) membuka MovieSearchPicker lalu langsung menyimpan pilihan ke Supabase (save_top4 / fallback upsert) secara otomatis; mode Edit memungkinkan kosongkan slot (x), urutkan (drag), dan Save. Satu film tidak boleh di 2 slot; film di-upsert ke movies lebih dulu. | Wajib |
+| FR-16 | Tab Journal menampilkan semua plan Finished milik user (solo maupun group) DAN ulasan solo "Watched before" (plan_id IS NULL), urut terbaru di atas, dengan lebar kartu penuh seragam dengan Schedule/Ticket Box serta nama host pada plan Group. Kartu belum di-review memiliki tombol Review (ke 11); kartu sudah di-review memiliki tombol See review (ke 12) dan format rating 1 ikon bintang + angka/10 (★ X/10). | Wajib |
 
 ## 4.4 Create Plan
 
@@ -315,19 +320,19 @@ Kebutuhan bernomor FR-39 dan FR-40 adalah tambahan versi 2.0 dan didefinisikan u
 
 | **ID** | **Kebutuhan** | **Prioritas** |
 | --- | --- | --- |
-| FR-21 | Menampilkan kalender (tanggal berisi kartu diberi titik) dan list. List berisi kartu Accepted serta Finished yang belum di-review, dengan filter Personal dan Group. Plan Pending, Declined, dan Canceled tidak tampil di sini. | Wajib |
+| FR-21 | Menampilkan kalender (tanggal berisi kartu diberi titik) dan list terurut dari plan yang paling baru dibuat di paling atas. List hanya berisi kartu milik user aktif (user_id = auth.uid()) berstatus Accepted serta Finished yang belum di-review, dengan filter Personal dan Group, serta label GROUP · HOST <USERNAME> / HOST (YOU). Plan Pending, Declined, dan Canceled tidak tampil di sini. | Wajib |
 | FR-22 | Kartu Accepted memiliki tombol Cancel yang selalu tampil, termasuk untuk plan yang jam mulainya sudah lewat (tanpa penanda khusus). Setelah konfirmasi, fungsi cancel_plan mengubah state menjadi Canceled. Host group yang Cancel mengubah semua anggota Pending/Accepted menjadi Canceled (yang sudah Finished tidak terpengaruh); mate yang Cancel hanya mengubah tiketnya sendiri. | Wajib |
-| FR-23 | Kartu Accepted memiliki tombol Finish yang disabled sampai jam mulai (hint: Tersedia mulai jam tayang). Setelah jam mulai, Finish memanggil fungsi finish_plan yang dalam satu transaksi: memeriksa state Accepted dan now() >= start_at memakai jam server (bukan jam HP), mengubah state menjadi Finished, dan menghapus film itu dari Bucket user. Finish boleh untuk plan yang sudah lewat tanpa penanda. Untuk plan group, tiap peserta menekan Finish sendiri dan hanya Bucket miliknya yang terhapus. | Wajib |
+| FR-23 | Kartu Accepted memiliki tombol Finish yang disabled sampai jam mulai (hint: Available at showtime). Setelah jam mulai, Finish memanggil fungsi finish_plan yang dalam satu transaksi: memeriksa state Accepted dan now() >= start_at memakai jam server (bukan jam HP), mengubah state menjadi Finished, dan menghapus film itu dari Bucket user. Finish boleh untuk plan yang sudah lewat tanpa penanda. Untuk plan group, tiap peserta menekan Finish sendiri dan hanya Bucket miliknya yang terhapus. | Wajib |
 | FR-24 | Kartu Finished menampilkan tombol Review (ke 11). Setelah review diposting, kartu hilang dari Schedule dan tetap ada di Journal. Status "sudah di-review" tidak disimpan sebagai flag, melainkan dihitung dari ada atau tidaknya baris review. | Wajib |
 
 ## 4.6 Ticket Box dan Pop Pass
 
 | **ID** | **Kebutuhan** | **Prioritas** |
 | --- | --- | --- |
-| FR-25 | Ticket Box menampilkan seluruh kartu plan user (solo, host, undangan) berwarna sesuai state, dengan tab All, Pending, Accepted, Declined, Canceled, Finished. | Wajib |
-| FR-26 | Kartu Pending memiliki tombol Accept dan Decline yang memanggil fungsi respond_invite. Accept mengubah state menjadi Accepted dan kartu masuk Schedule; Decline mengubah state menjadi Declined. Server menolak Accept bila start_at sudah lewat. | Wajib |
+| FR-25 | Ticket Box menampilkan seluruh kartu plan milik user yang sedang login (difilter ketat user_id = auth.uid(), mengecualikan Host dari daftar undangan Pending) berwarna sesuai state, terurut dari plan terbaru dibuat di paling atas, dengan tab All, Pending, Accepted, Declined, Canceled, Finished dan label host GROUP · HOST <USERNAME>. | Wajib |
+| FR-26 | Kartu Pending milik mate memiliki tombol Accept dan Decline yang memanggil fungsi respond_invite. Accept mengubah state menjadi Accepted dan kartu masuk Schedule; Decline mengubah state menjadi Declined. Server menolak Accept bila start_at sudah lewat. | Wajib |
 | FR-27 | Undangan Pending yang jam mulainya sudah lewat otomatis menjadi Declined tanpa aksi user dan tanpa perlu user membuka aplikasi. Perubahan dilakukan job pg_cron di Supabase yang berjalan tiap menit dan menyimpan state Declined ke database; jeda maksimal sekitar 1 menit. Job hanya berjalan selama proyek Supabase aktif. | Wajib |
-| FR-28 | Kartu dengan state selain Pending bersifat tampil saja (tanpa tombol). Cancel dan Finish hanya dilakukan lewat Pop Schedule. | Wajib |
+| FR-28 | Kartu di Ticket Box hanya menampilkan tombol Accept dan Decline untuk undangan Pending milik mate (tidak ada tombol Cancel, Finish, Review, maupun See review). Cancel, Finish, dan Review dilakukan lewat Pop Schedule atau Journal. | Wajib |
 | FR-29 | Pop Pass menampilkan badge state, tiket (film, tanggal, lokasi, kode), dan daftar mates (@username beserta statusnya). Accept/Decline hanya tampil bila Pending. | Wajib |
 | FR-36 | Ikon tab Tickets menampilkan badge angka undangan Pending, diperbarui lewat Supabase Realtime. | Sebaiknya |
 
@@ -377,8 +382,8 @@ State melekat pada tiket tiap anggota plan (plan_members), bukan pada plan secar
 | Review | Schedule (Finished, belum review); Journal (Finished, belum review) | State Finished | Ke 11 Write Review |
 | See review | Journal (sudah review); Movie Details (review mandiri) | Review sudah ada | Ke 12 Mates Review |
 | Review (Movie Details) | 05 Movie Details | Belum ada review mandiri | Ke 11, mode Solo - Watched before |
-| Lanjut dengan Google | 01 Login | Selalu tampil; disabled saat loading | Sesi Supabase; ke 02 Pilih username bila profil belum ada, selain itu ke 03 |
-| Simpan (username) | 02 Pilih username | Format valid dan username tersedia | create_profile; ke 03 Now Popping |
+| Continue with Google | 01 Login | Selalu tampil; disabled saat loading | Sesi Supabase; ke 02 Choose username bila profil belum ada, selain itu ke 03 |
+| Save (username) | 02 Choose username | Format valid (tanpa spasi) dan username tersedia | create_profile; ke 03 Now Popping |
 
 ## 5.3 Visibilitas Kartu per Halaman
 
@@ -768,9 +773,9 @@ Fungsi bantu is_plan_member() dan shares_plan() dibuat sebagai security definer 
 
 | **Halaman** | **Kueri** |
 | --- | --- |
-| Pop Schedule | View ticket_cards dengan user_id = saya dan status dalam (accepted, finished); sisi klien menyaring reviewed = false |
-| Ticket Box | View ticket_cards dengan user_id = saya; tab memfilter status; stream plan_members milik saya untuk pembaruan real-time lalu muat ulang kartu |
-| Journal | View ticket_cards dengan user_id = saya dan status = finished, urut finished_at menurun |
+| Pop Schedule | View ticket_cards dengan user_id = saya dan status dalam (accepted, finished); sisi klien menyaring reviewed = false; diperkaya created_at dan host_username dari plans -> profiles, urut created_at menurun |
+| Ticket Box | View ticket_cards dengan user_id = saya (host tidak dihitung sebagai undangan Pending); diperkaya created_at dan host_username dari plans -> profiles, urut created_at menurun; stream plan_members milik saya untuk pembaruan real-time |
+| Journal | Gabungan ticket_cards (user_id = saya, status = finished, diperkaya host_username) dan reviews solo (author_id = saya, plan_id null, join movies), urut terbaru di atas |
 | Bucket | bucket_items milik saya join movies |
 | Top 4 | top4_items milik saya join movies, urut slot |
 | Mates Review (Group) | reviews dengan plan_id = plan terpilih join profiles (username); Average dihitung dari rating; Solo: review milik saya |
@@ -865,4 +870,4 @@ Draf awal untuk dijalankan dan diuji di SQL Editor Supabase, lalu disimpan sebag
 | Kepemilikan proyek Supabase | Tentukan satu pemilik dan siapa yang boleh mengubah skema | Mencegah tabel terhapus tidak sengaja (NFR-13) |
 | Proyek aktif sebelum presentasi | Buka dashboard dan pastikan proyek tidak ter-pause pada Pekan 16 | Job pg_cron dan seluruh fitur ikut berhenti bila ter-pause |
 
-Popmates SRS v2.1  |  Halaman
+PopMates SRS v2.2  |  Halaman
