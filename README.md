@@ -1,7 +1,27 @@
-# Popmates 🍿
+
+# PopMates 🍿
 
 > Aplikasi Android perencana jadwal nonton film bersama teman.  
-> Mata Kuliah: Pemrograman Mobile (SRS v2.1)
+---
+
+## Kelompok 9 – Kelas B
+**Mata Kuliah: Pemrograman Mobile**
+
+| No. | Nama | NIM | GitHub |
+|---|---|---|---|
+| 1 | Andi Muh. Daffa Dermawan | D121241088 | [@dafwann](https://github.com/dafwann) |
+| 2 | Gabriel Imanuel Kole | D121241065 | [@nonzero6](https://github.com/nonzero6) |
+| 3 | Adelia Fachrani | D121241020 | [@adeliaunofficial](https://github.com/adeliaunofficial) |
+| 4 | Intan | D121241086 | [@intanTebayyo-04](https://github.com/intanTebayyo-04) |
+
+---
+
+## Rilis Aplikasi 🔗
+
+Popmates sudah memiliki rilis versi pertama yang dapat diakses melalui GitHub Releases.
+
+- **Versi:** [v1.0.0](https://github.com/dafwann/popmates/releases/tag/v1.0.0) (Latest)
+- **Release Notes & Download APK:** [GitHub Releases](https://github.com/dafwann/popmates/releases)
 
 ---
 
